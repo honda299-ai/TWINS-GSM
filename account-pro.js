@@ -1,62 +1,64 @@
-/* TWINS GSM — منطقة PRO للأعضاء (الحماية الحقيقية في firestore.rules) */
+/* TWINS GSM — منطقة PRO في حساب العضو (الحماية الحقيقية في firestore.rules) */
 (function () {
   "use strict";
   if (!window.firebase || !firebase.apps.length) return;
-  var auth = firebase.auth(), db = firebase.firestore();
-  var $ = function (s) { return document.querySelector(s); };
-  function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  var auth = firebase.auth(), db = firebase.firestore(), $ = function (s) { return document.querySelector(s); };
   function toDate(t) { return t && t.toDate ? t.toDate() : (t ? new Date(t) : null); }
-  function secret(label, val) {
-    return val ? '<div>' + esc(label) + ': <code data-v="' + esc(val) + '" class="mask">••••••••</code> <button type="button" class="text-btn" data-show>إظهار</button> <button type="button" class="text-btn" data-copy>نسخ</button></div>' : "";
+  function fd(d) { return d.toLocaleDateString("ar-EG", { year: "numeric", month: "long", day: "numeric" }); }
+  var PERKS = [["🛠", "أدوات حصرية"], ["🔑", "حسابات جاهزة"], ["⚡", "تحديثات أول بأول"], ["💬", "دعم بأولوية"]];
+  function perks() { return '<div class="pro-perks">' + PERKS.map(function (p) { return '<span><i>' + p[0] + '</i>' + p[1] + '</span>'; }).join("") + '</div>'; }
+  function head(state, title, sub) {
+    return '<div class="pro-top"><span class="pro-crown">👑</span><div><span class="pro-eyebrow">TWINS <b>PRO</b></span><h2>' + title + '</h2><p>' + sub + '</p></div><span class="pro-state ' + state[0] + '">' + state[1] + '</span></div>';
   }
-  function itemsHtml(items) {
-    return items.filter(function (x) { return x.active !== false; }).sort(function (x, y) { return (x.order || 0) - (y.order || 0); }).map(function (i) { return TWINS_PRO_CARD(i); }).join("");
+  function listHtml(items, title) {
+    items = items.filter(function (x) { return x.active !== false; }).sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+    return items.length ? '<div class="pro-list"><div class="pro-list-h"><b>' + title + '</b><span>' + items.length + '</span></div>' + items.map(function (i) { return TWINS_PRO_ROW(i); }).join("") + '</div>' : "";
   }
+
+  function locked(user, body, why) {
+    body.innerHTML = head(["off", "غير مفعّلة"], "افتح كل المميزات الحصرية", why) +
+      '<div class="pro-pad">' + perks() +
+      '<div class="pro-cta"><button class="btn btn-primary" id="reqPro" type="button">اطلب تفعيل PRO</button><a class="btn btn-ghost" href="index.html#contact">كلّمنا واتساب</a></div><div id="proRedeem"></div><div id="freeVault"></div></div>';
+    $("#reqPro").onclick = function () {
+      var b = this; b.disabled = true;
+      db.collection("requests").add({ uid: user.uid, email: user.email || "", service: "ترقية PRO", device: "—", note: "طلب تفعيل PRO", status: "جديد", createdAt: firebase.firestore.FieldValue.serverTimestamp() })
+        .then(function () { b.textContent = "✅ وصل طلبك، هنتواصل معاك"; }).catch(function () { b.disabled = false; });
+    };
+    if (window.TWINS_REDEEM_FORM) TWINS_REDEEM_FORM($("#proRedeem"), user, function () { render(user); });
+    db.collection("proVault").where("forAll", "==", true).get().then(function (s) {
+      $("#freeVault").innerHTML = listHtml(s.docs.map(function (x) { return x.data(); }), "متاح لكل الأعضاء");
+    }).catch(function () {});
+  }
+
   function render(user) {
-    var card = $("#proCard"), body = $("#proBody"), badge = $("#proBadge");
-    if (!card) return;
+    var card = $("#proCard"), body = $("#proBody"); if (!card) return;
     if (!user) { card.hidden = true; return; }
-    card.hidden = false; body.innerHTML = "جاري التحميل…";
+    card.hidden = false; body.innerHTML = '<div class="pro-pad"><span class="pro-wait">جاري التحميل…</span></div>';
     var isAdm = false;
-    db.collection("admins").doc((user.email || "").toLowerCase()).get().then(function () { isAdm = true; }, function () {}).then(function () { return db.collection("memberships").doc(user.uid).get(); }).then(function (m) {
-      var d = m.exists ? m.data() : null, exp = d && toDate(d.expiresAt), now = new Date();
-      var ok = isAdm || d && d.active === true && d.level === "pro" && exp && exp > now && user.emailVerified !== false;
-      badge.textContent = isAdm ? "ADMIN" : (ok ? "PRO" : "غير مفعّل"); badge.classList.toggle("off", !ok);
-      if (!ok) {
-        var msg = !d ? "ماعندكش عضوية PRO." : (exp && exp <= now ? "انتهت عضويتك بتاريخ " + exp.toLocaleDateString("ar-EG") + "." : "عضويتك موقوفة.");
-        body.innerHTML = '<p>' + msg + ' اطلب الترقية وهنتواصل معاك.</p><button class="btn btn-primary btn-sm" id="reqPro" type="button">اطلب ترقية PRO</button>';
-        $("#reqPro").onclick = function () {
-          this.disabled = true;
-          db.collection("requests").add({ uid: user.uid, email: user.email || "", service: "ترقية PRO", device: "—", note: "طلب عضوية PRO", status: "جديد", createdAt: firebase.firestore.FieldValue.serverTimestamp() })
-            .then(function () { body.insertAdjacentHTML("beforeend", "<p>✅ وصل طلبك.</p>"); });
-        };
-        body.insertAdjacentHTML("beforeend", '<div class="pro-vault" id="freeVault"></div>');
-        if (window.TWINS_REDEEM_FORM) TWINS_REDEEM_FORM(body, user, function () { render(user); });
-        db.collection("proVault").where("forAll", "==", true).get().then(function (s) {
-          var h = itemsHtml(s.docs.map(function (x) { return x.data(); })); $("#freeVault").innerHTML = h ? "<b>متاح لكل الأعضاء:</b>" + h : "";
-        }).catch(function () {});
-        return;
-      }
-      var days = exp ? Math.ceil((exp - now) / 864e5) : 0;
-      body.innerHTML = (isAdm ? '<p>صلاحية أدمن: وصول كامل لكل محتوى PRO بدون انتهاء.</p>' : '<p>ينتهي في <b>' + exp.toLocaleDateString("ar-EG") + '</b> — باقي <b>' + days + '</b> يوم.</p>') + '<div class="pro-vault" id="vault">جاري التحميل…</div>';
-      db.collection("proVault").get().then(function (s) {
-        var items = s.docs.map(function (x) { return x.data(); }).filter(function (x) { return x.active !== false; })
-          .sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
-        $("#vault").innerHTML = items.length ? items.map(function (i) { return TWINS_PRO_CARD(i); }).join("") : "لسه مفيش محتوى PRO.";
-      }).catch(function (e) { $("#vault").textContent = e && e.code === "permission-denied" ? "الصلاحيات رفضت القراءة — انشر firestore.rules وتأكد من تأكيد إيميلك." : "تعذّر تحميل المحتوى."; });
-    }).catch(function () { body.textContent = "تعذّر تحميل العضوية."; });
+    db.collection("admins").doc((user.email || "").toLowerCase()).get().then(function () { isAdm = true; }, function () {})
+      .then(function () { return db.collection("memberships").doc(user.uid).get(); })
+      .then(function (m) {
+        var d = m.exists ? m.data() : null, exp = d && toDate(d.expiresAt), now = new Date();
+        var ok = isAdm || (d && d.active === true && d.level === "pro" && exp && exp > now && user.emailVerified !== false);
+        if (!ok) return locked(user, body, !d ? "اشترك في PRO وادخل لأدوات وحسابات مش متاحة لأي حد تاني." : (exp && exp <= now ? "عضويتك انتهت بتاريخ " + fd(exp) + ". جدّدها عشان ترجع لكل المميزات." : "عضويتك موقوفة حالياً. تواصل معانا."));
+        var days = exp ? Math.max(0, Math.ceil((exp - now) / 864e5)) : 0, st = d && toDate(d.startAt), tot = st && exp ? Math.max(1, Math.ceil((exp - st) / 864e5)) : Math.max(days, 30);
+        var pct = isAdm ? 100 : Math.min(100, Math.round(days / tot * 100)), soon = !isAdm && days <= 7;
+        body.innerHTML = head(isAdm ? ["adm", "ADMIN"] : ["on", "PRO نشطة"], isAdm ? "صلاحية كاملة" : "عضويتك مفعّلة", isAdm ? "كأدمن تقدر توصل لكل المحتوى الحصري بدون انتهاء." : "تنتهي في " + fd(exp)) +
+          '<div class="pro-status"><div class="pro-ring" style="--p:' + pct + '"><div><b>' + (isAdm ? "∞" : days) + '</b><small>' + (isAdm ? "بدون انتهاء" : "يوم متبقي") + '</small></div></div>' +
+          '<div class="pro-status-info">' + perks() + (soon ? '<div class="pro-warn">⏳ عضويتك قربت تنتهي. جدّدها بكود تفعيل أو كلّمنا.</div><div id="proRedeem"></div>' : "") + '</div></div>' +
+          '<div id="vault" class="pro-pad0"><div class="pro-pad"><span class="pro-wait">جاري تحميل المحتوى…</span></div></div>';
+        if (soon && window.TWINS_REDEEM_FORM) TWINS_REDEEM_FORM($("#proRedeem"), user, function () { render(user); });
+        return db.collection("proVault").get().then(function (s) {
+          var h = listHtml(s.docs.map(function (x) { return x.data(); }), "محتواك الحصري");
+          $("#vault").innerHTML = h || '<div class="pro-pad"><span class="pro-wait">لسه مفيش محتوى PRO. هيتضاف قريب.</span></div>';
+        }).catch(function (e) { $("#vault").innerHTML = '<div class="pro-pad"><span class="pro-wait">' + (e && e.code === "permission-denied" ? "الصلاحيات رفضت القراءة — انشر firestore.rules وتأكد من تأكيد إيميلك." : "تعذّر تحميل المحتوى.") + '</span></div>'; });
+      }).catch(function () { body.innerHTML = '<div class="pro-pad"><span class="pro-wait">تعذّر تحميل العضوية.</span></div>'; });
   }
-  document.addEventListener("click", function (e) {
-    var t = e.target, row = t.closest && t.closest(".pro-item"); if (!row) return;
-    var c = t.parentNode.querySelector("code"); if (!c) return;
-    if (t.hasAttribute("data-show")) { var h = c.textContent.indexOf("•") === 0; c.textContent = h ? c.dataset.v : "••••••••"; t.textContent = h ? "إخفاء" : "إظهار"; }
-    if (t.hasAttribute("data-copy") && navigator.clipboard) navigator.clipboard.writeText(c.dataset.v).then(function () { t.textContent = "تم ✓"; });
-  });
+
   auth.onAuthStateChanged(function (u) {
     if (!u) return render(null);
     db.collection("users").doc(u.uid).get().then(function (d) {
       if (d.exists && d.data().blocked === true) {
-        // الأدمن (والأدمن الأساسي) ماينفعش يتحظروا من الواجهة أبداً
         return db.collection("admins").doc((u.email || "").toLowerCase()).get().then(function () { render(u); }, function () {
           auth.signOut().then(function () { alert("تم إيقاف هذا الحساب. تواصل مع الدعم."); });
         });

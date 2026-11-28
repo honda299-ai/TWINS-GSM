@@ -80,6 +80,10 @@
       '<b>' + esc(i.title) + '</b>' + (i.notes ? '<small>' + esc(i.notes).slice(0, 90) + '</small>' : "") +
       '<span class="pro-open">' + (window.TWINS_FIXURL(i.url) ? "فتح / تحميل ←" : "عرض التفاصيل ←") + '</span></div>';
   };
+  window.TWINS_PRO_ROW = function (i) {
+    var k = REG.push(i) - 1, im = img(i);
+    return '<div class="pro-row" role="button" tabindex="0" data-pro="' + k + '"><span class="pro-thumb">' + (im ? '<img src="' + esc(im) + '" alt="" loading="lazy">' : (window.TWINS_FIXURL(i.url) ? "⬇" : "🔑")) + '</span><span class="pro-row-main"><b>' + esc(i.title) + '</b>' + (i.notes ? '<small>' + esc(i.notes) + '</small>' : "") + '</span><span class="pro-go">' + (window.TWINS_FIXURL(i.url) ? "فتح" : "تفاصيل") + ' ←</span></div>';
+  };
   function row(l, v) {
     return v ? '<div class="pm-row"><span>' + l + '</span><code data-v="' + esc(v) + '">••••••••</code><button type="button" class="text-btn" data-pm-show>إظهار</button><button type="button" class="text-btn" data-pm-copy>نسخ</button></div>' : "";
   }
