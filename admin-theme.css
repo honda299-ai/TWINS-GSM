@@ -61,3 +61,30 @@ body.admin-body::before,body.admin-body::after{display:none!important}
 .admin-body .login-card{border-radius:24px;padding:28px}
 .admin-body .search-box input{background:transparent!important;border:0!important;box-shadow:none!important}
 .admin-body .search-box:focus-within{border-color:var(--orange)!important;box-shadow:0 0 0 3px rgba(var(--orange-rgb),.18)!important}
+
+/* ---- اللوجو في اللوحة ---- */
+.admin-body .sidebar-brand,.admin-body .login-logo{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.admin-body .adm-logo{display:block;width:100%;max-width:200px;height:auto}
+.admin-body .login-logo .adm-logo{max-width:230px}
+.admin-body .adm-tag{font-size:10.5px;letter-spacing:1.4px;font-weight:800;color:var(--muted-2)}
+.admin-body .logo-light{display:none}
+[data-theme=light] .admin-body .logo-dark{display:none}
+[data-theme=light] .admin-body .logo-light{display:block}
+.admin-body .sidebar-brand{padding:6px 6px 14px}
+.admin-body .login-logo{margin-bottom:10px}
+
+/* ---- تظبيط ---- */
+.admin-body .search-box input:not([type=checkbox]):not([type=radio]){background:transparent!important;border:0!important;box-shadow:none!important;min-height:0}
+.admin-body .panel-head h2{display:none}
+.admin-body .panel-head p{margin:0;color:var(--muted)}
+.admin-body .admin-nav .active::before{inset-inline-end:auto;inset-inline-start:0}
+.admin-body .admin-topbar h1{font-size:20px}
+.admin-body .admin-topbar .eyebrow,.admin-body .admin-topbar small{color:var(--muted-2)}
+.admin-body .ov-card{padding:20px}
+.admin-body .login-logo{align-items:center;text-align:center}
+.admin-body .login-logo .adm-logo{max-width:250px}
+.admin-body .btn-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line-strong);color:var(--text);font:800 15px Cairo,sans-serif;cursor:pointer;margin-bottom:4px}
+.admin-body .btn-google svg{width:20px;height:20px}
+.admin-body .btn-google:hover{border-color:var(--orange)}
+.admin-body .code-form{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));align-items:end}
+.admin-body .code-form .btn{width:100%;min-height:46px;justify-content:center;white-space:nowrap}
