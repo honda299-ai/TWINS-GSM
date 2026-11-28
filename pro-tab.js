@@ -40,7 +40,13 @@
           pane.innerHTML = '<div class="pro-ok">' + (isAdm ? "👑 صلاحية أدمن — وصول كامل" : "👑 عضويتك PRO نشطة — باقي " + left + " يوم") + '</div><div class="pro-grid">' +
             (items.length ? items.map(function (i) { return TWINS_PRO_CARD(i); }).join("") : '<div class="empty-state">لسه مفيش محتوى PRO. هيتضاف قريب.</div>') + '</div>';
         });
-      }).catch(function (e) { if (me !== token) return; lock("⚠️", "تعذّر تحميل المحتوى", e && e.code === "permission-denied" ? "الصلاحيات رفضت القراءة. تأكد إن قواعد Firestore (firestore.rules) اتنشرت، وإن إيميلك متأكَّد وعضويتك PRO سارية." : "حاول تاني بعد شوية.", ""); });
+      }).catch(function (e) {
+        if (me !== token) return;
+        console.error("[TWINS_PRO_TAB] load failed:", e);
+        lock("⚠️", "تعذّر تحميل المحتوى", e && e.code === "permission-denied"
+          ? "الصلاحيات رفضت القراءة (" + e.code + "). انشر firestore.rules على twins-gsm وتأكد من تأكيد الإيميل."
+          : (e && e.message ? e.message : "حاول تاني بعد شوية."), "");
+      });
   }
 
   tabs.addEventListener("click", function (e) {

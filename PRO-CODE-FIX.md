@@ -29,8 +29,20 @@
 
 5. لو الكود `maxUses: 1` واتستخدم بالفعل، هيظهر «الكود اتستخدم بالكامل». لو نفس المستخدم حاول تاني، مستند `redemptions/CODE_UID` موجود و Firestore هيرفض التحديث — ده متوقع.
 
+## لو ظهر «تعذّر تحميل العضوية.»
+
+دي رسالة عامة في `account-pro.js` (السطر 55) بتظهر لما قراءة `memberships/{uid}` تفشل. القاعدة هي:
+
+```js
+match /memberships/{uid} { allow read: if isOwner(uid) || isAdmin(); }
+```
+
+يعني السبب غالباً إن **القواعد مش منشورة** (أو منشورة على مشروع غلط)، فالقراءة مرفوضة بـ `permission-denied`. النسخة المعدّلة بقت تطبع الخطأ الحقيقي في Console وتعرض `code` جنب الرسالة.
+
 ## إيه اللي اتعدّل في النسخة دي
 
+- `account-pro.js` / `pro-tab.js`:
+  - `console.error` مع عرض `e.code` ورسالة Firestore بدل «تعذّر…» المبهمة.
 - `twins-extra.js`:
   - فحص صريح لـ `user.emailVerified === false` مع رسالة واضحة وزر «إعادة إرسال التأكيد».
   - تحديث توكن Firebase بعد تأكيد الإيميل (`reload()` + `getIdToken(true)`).

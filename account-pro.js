@@ -52,7 +52,15 @@
           var h = listHtml(s.docs.map(function (x) { return x.data(); }), "محتواك الحصري");
           $("#vault").innerHTML = h || '<div class="pro-pad"><span class="pro-wait">لسه مفيش محتوى PRO. هيتضاف قريب.</span></div>';
         }).catch(function (e) { $("#vault").innerHTML = '<div class="pro-pad"><span class="pro-wait">' + (e && e.code === "permission-denied" ? "الصلاحيات رفضت القراءة — انشر firestore.rules وتأكد من تأكيد إيميلك." : "تعذّر تحميل المحتوى.") + '</span></div>'; });
-      }).catch(function () { body.innerHTML = '<div class="pro-pad"><span class="pro-wait">تعذّر تحميل العضوية.</span></div>'; });
+      }).catch(function (e) {
+        console.error("[TWINS_PRO] membership load failed:", e);
+        body.innerHTML = '<div class="pro-pad"><span class="pro-wait" id="proErr"></span></div>';
+        var err = body.querySelector("#proErr");
+        err.textContent = "تعذّر تحميل العضوية" + (e && e.code ? " (" + e.code + ")" : "") + " — " +
+          (e && e.code === "permission-denied"
+            ? "انشر firestore.rules على twins-gsm وتأكد إنك مسجل دخول."
+            : (e && e.message ? e.message : "حاول تاني."));
+      });
   }
 
   auth.onAuthStateChanged(function (u) {
