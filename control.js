@@ -5,6 +5,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var PRIMARY = "hondastore299@gmail.com";
+  var ROOTS = ["hondastore299@gmail.com", "dev.asunlock@gmail.com"];
 
   var auth = null, db = null, storage = null, isPrimary = false, toastTimer = null;
 
@@ -455,7 +456,7 @@
     db.collection("admins").get().then(function (snap) {
       var docs = snap.docs.map(function (d) { var x = d.data() || {}; x._id = d.id; return x; });
       list.innerHTML = docs.map(function (d) {
-        var main = d._id === PRIMARY;
+        var main = ROOTS.indexOf(d._id) > -1;
         return '<div class="ctrl-row"><div class="main"><b>' + esc(d.name || d._id) + (main ? " 👑" : "") + '</b>' +
           '<small>' + esc(d._id) + ' · ' + (d.active === false ? "معطّل" : "نشط") + '</small></div>' +
           '<div class="btns">' + (!main && isPrimary ? '<button type="button" class="icon-btn danger" data-remove="' + esc(d._id) + '" title="إزالة">🗑</button>' : "") + '</div></div>';
@@ -547,7 +548,7 @@
 
   function checkAdmin(user) {
     var email = (user.email || "").toLowerCase();
-    isPrimary = email === PRIMARY;
+    isPrimary = ROOTS.indexOf(email) > -1;
     if (isPrimary) return Promise.resolve(true);
     return db.collection("admins").doc(email).get().then(function (d) {
       return d.exists && d.data().active !== false;

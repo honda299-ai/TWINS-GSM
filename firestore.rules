@@ -2,25 +2,49 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // الأدمن الأساسي (Honda Store) + أي شريك مضاف في مجموعة admins
+    // ===== الصلاحيات =====
+    // root: حسابين (hondastore299 و dev.asunlock) مكتوبين في الكود ومينفعش يتشالوا من الداتا بيز، صلاحيتهم كاملة ومتساوية.
+    // super: شريك في admins عليه super == true. بيحظر/يحذف الشركاء العاديين، لكن مايقدرش يلمس root ولا سوبر تاني.
+    // partner: شريك عادي في admins. بيعدّل المحتوى بس.
+    function isRoot() {
+      return request.auth != null && request.auth.token.email in ['hondastore299@gmail.com', 'dev.asunlock@gmail.com'] && request.auth.token.email_verified == true;
+    }
+    function isPartner() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email))
+        && get(/databases/$(database)/documents/admins/$(request.auth.token.email)).data.active == true;
+    }
+    function isSuper() {
+      return isRoot() || (isPartner()
+        && get(/databases/$(database)/documents/admins/$(request.auth.token.email)).data.get('super', false) == true);
+    }
     function isAdmin() {
-      return request.auth != null && (
-        (request.auth.token.email == 'hondastore299@gmail.com' && request.auth.token.email_verified == true) ||
-        (request.auth.token.email_verified == true && exists(/databases/$(database)/documents/admins/$(request.auth.token.email)) &&
-         get(/databases/$(database)/documents/admins/$(request.auth.token.email)).data.active == true)
-      );
+      return isRoot() || isPartner();
     }
     function notBlocked() {
       return request.auth != null && !(exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('blocked', false) == true);
     }
-    // السوبر أدمن: صاحب الموقع فقط. الشريك ماينفعش يحظر أو يحذف السوبر أدمن أو أي شريك تاني.
-    function isSuper() {
-      return request.auth != null && request.auth.token.email == 'hondastore299@gmail.com' && request.auth.token.email_verified == true;
+    // الهدف = مستند users اللي بيتعدّل (resource)
+    function targetEmail() { return resource.data.get('email', ''); }
+    function targetIsRoot() { return targetEmail() in ['hondastore299@gmail.com', 'dev.asunlock@gmail.com']; }
+    function targetIsAdminDoc() {
+      return targetEmail() != '' && exists(/databases/$(database)/documents/admins/$(targetEmail()));
     }
-    function isProtected() {
-      return resource.data.get('email', '') == 'hondastore299@gmail.com' ||
-        (resource.data.get('email', '') != '' && exists(/databases/$(database)/documents/admins/$(resource.data.get('email', ''))));
+    function targetIsSuper() {
+      return targetIsAdminDoc() && get(/databases/$(database)/documents/admins/$(targetEmail())).data.get('super', false) == true;
+    }
+    // مين يقدر يدير حساب المستخدم ده (حظر/تعديل/حذف):
+    // root: الكل. super: أي حد ماعدا root وسوبر تاني. شريك عادي: العضو العادي بس.
+    function canManageUser() {
+      return isRoot()
+        || (isSuper() && !targetIsRoot() && !targetIsSuper())
+        || (isAdmin() && !targetIsRoot() && !targetIsAdminDoc());
+    }
+    // العضو ماينفعش يكتب في مستنده إيميل غير إيميله (عشان isProtected/canManageUser بتعتمد على الحقل ده)
+    function ownEmailOnly() {
+      return request.resource.data.get('email', '') == ''
+        || request.resource.data.get('email', '').lower() == request.auth.token.email.lower();
     }
     function isOwner(uid) {
       return request.auth != null && request.auth.uid == uid;
@@ -41,10 +65,10 @@ service cloud.firestore {
     // مكتبة الصور: للأدمن والشركاء فقط
     match /media/{doc}                 { allow read, write: if isAdmin(); }
 
-    // الشركاء: الأدمن الأساسي فقط يقدر يضيف/يمسح شريك
+    // الشركاء والسوبر أدمن: root فقط يقدر يضيف/يعدّل/يمسح (ومنها يدّي أو يشيل صلاحية super)
     match /admins/{email} {
       allow read: if isAdmin();
-      allow write: if request.auth != null && request.auth.token.email == 'hondastore299@gmail.com' && request.auth.token.email_verified == true;
+      allow write: if isRoot();
     }
 
     // بيانات خاصة بكل مستخدم
@@ -115,9 +139,14 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow read: if isOwner(uid) || isAdmin();
-      allow create: if isSuper() || (isAdmin() && request.resource.data.get('email', '') != 'hondastore299@gmail.com') || (isOwner(uid) && request.resource.data.role == 'member' && !('blocked' in request.resource.data));
-      allow update: if isSuper() || (isAdmin() && !isProtected()) || (isOwner(uid) && request.resource.data.role == resource.data.role && request.resource.data.get('blocked', false) == resource.data.get('blocked', false));
-      allow delete: if isSuper() || (isAdmin() && !isProtected());
+      allow create: if isRoot()
+        || (isAdmin() && !(request.resource.data.get('email', '') in ['hondastore299@gmail.com', 'dev.asunlock@gmail.com']))
+        || (isOwner(uid) && request.resource.data.role == 'member' && !('blocked' in request.resource.data) && ownEmailOnly());
+      allow update: if canManageUser()
+        || (isOwner(uid) && request.resource.data.role == resource.data.role
+            && request.resource.data.get('blocked', false) == resource.data.get('blocked', false)
+            && request.resource.data.get('email', '') == resource.data.get('email', ''));
+      allow delete: if canManageUser();
     }
 
     match /downloads/{id} {
@@ -158,9 +187,11 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // السوبر أدمن: صلاحية كاملة (قراءة/كتابة/حذف) على كل حاجة حالية ومستقبلية
+    // root: صلاحية كاملة على كل حاجة حالية ومستقبلية.
+    // (مقصود إنها root بس مش isSuper، لأن قواعد Firestore بتجمع الـ matches بـ OR،
+    //  ولو سوبر عادي دخل هنا هيقدر يكتب في admins ويعيّن سوبر تاني.)
     match /{document=**} {
-      allow read, write: if isSuper();
+      allow read, write: if isRoot();
     }
   }
 }

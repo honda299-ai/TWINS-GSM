@@ -4,6 +4,7 @@ window.ADM = (function () {
 
   var A = { views: {}, db: null, auth: null, user: null, isPrimary: false, current: "overview" };
   A.PRIMARY = "hondastore299@gmail.com";
+  A.ROOTS = ["hondastore299@gmail.com", "dev.asunlock@gmail.com"];
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -264,7 +265,7 @@ window.ADM = (function () {
       return;
     }
     var email = (user.email || "").toLowerCase();
-    A.isPrimary = email === A.PRIMARY;
+    A.isPrimary = A.ROOTS.indexOf(email) > -1;
     var check = A.isPrimary ? Promise.resolve(true) :
       A.db.collection("admins").doc(email).get().then(function (d) { return d.exists && d.data().active !== false; }).catch(function () { return false; });
 

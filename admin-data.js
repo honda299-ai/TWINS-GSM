@@ -186,17 +186,18 @@
 
     function load() {
       A.col("admins").get().then(function (s) {
-        var docs = docsOf(s).filter(function (d) { return d._id !== A.PRIMARY; });
-        var rows = ['<div class="item-row"><div class="item-thumb">👑</div><div class="item-main"><b>الأدمن الأساسي</b><small>' + esc(A.PRIMARY) + '</small></div></div>'];
+        var docs = docsOf(s).filter(function (d) { return A.ROOTS.indexOf(d._id) < 0; });
+        var rows = A.ROOTS.map(function (r) { return '<div class="item-row"><div class="item-thumb">👑</div><div class="item-main"><b>الأدمن الأساسي</b><small>' + esc(r) + '</small></div></div>'; });
         docs.forEach(function (d) {
-          rows.push('<div class="item-row' + (d.active === false ? " is-hidden" : "") + '" data-id="' + esc(d._id) + '"><div class="item-thumb">' + esc(String(d.name || d._id).charAt(0).toUpperCase()) + '</div><div class="item-main"><b>' + esc(d.name || d._id) + (d.active === false ? ' <span class="pill warn">موقوف</span>' : ' <span class="pill ok">نشط</span>') + '</b><small>' + esc(d._id) + '</small></div>' +
-            (A.isPrimary ? '<div class="item-actions"><button class="icon-btn" data-t title="' + (d.active === false ? "تفعيل" : "إيقاف") + '">' + (d.active === false ? "▶" : "⏸") + '</button><button class="icon-btn danger" data-r title="إزالة">🗑</button></div>' : "") + '</div>');
+          rows.push('<div class="item-row' + (d.active === false ? " is-hidden" : "") + '" data-id="' + esc(d._id) + '"><div class="item-thumb">' + esc(String(d.name || d._id).charAt(0).toUpperCase()) + '</div><div class="item-main"><b>' + esc(d.name || d._id) + (d.active === false ? ' <span class="pill warn">موقوف</span>' : ' <span class="pill ok">نشط</span>') + (d.super === true ? ' <span class="pill new">سوبر 👑</span>' : '') + '</b><small>' + esc(d._id) + '</small></div>' +
+            (A.isPrimary ? '<div class="item-actions"><button class="icon-btn" data-s title="' + (d.super === true ? "سحب صلاحية السوبر" : "ترقية لسوبر أدمن") + '">' + (d.super === true ? "⬇" : "⭐") + '</button><button class="icon-btn" data-t title="' + (d.active === false ? "تفعيل" : "إيقاف") + '">' + (d.active === false ? "▶" : "⏸") + '</button><button class="icon-btn danger" data-r title="إزالة">🗑</button></div>' : "") + '</div>');
         });
         $("#pList").innerHTML = rows.join("");
         $("#pList").onclick = function (e) {
           var row = e.target.closest(".item-row"); if (!row || !row.getAttribute("data-id")) return;
           var id = row.getAttribute("data-id"), d = docs.filter(function (x) { return x._id === id; })[0];
-          if (e.target.closest("[data-t]")) A.col("admins").doc(id).update({ active: d.active === false }).then(load).catch(function (er) { A.toast(A.errMsg(er), true); });
+          if (e.target.closest("[data-s]")) A.confirm(d.super === true ? "سحب صلاحية السوبر؟" : "ترقية لسوبر أدمن؟", id + (d.super === true ? " هيرجع شريك عادي." : " هيقدر يحظر ويحذف الشركاء العاديين والأعضاء (مش أنت ولا سوبر تاني)."), { ok: "تأكيد" }).then(function (ok) { if (ok) A.col("admins").doc(id).update({ super: d.super !== true }).then(load).catch(function (er) { A.toast(A.errMsg(er), true); }); });
+          else if (e.target.closest("[data-t]")) A.col("admins").doc(id).update({ active: d.active === false }).then(load).catch(function (er) { A.toast(A.errMsg(er), true); });
           else if (e.target.closest("[data-r]")) A.confirm("إزالة الشريك؟", id + " مش هيقدر يدخل اللوحة تاني.", { ok: "إزالة" }).then(function (ok) { if (ok) A.col("admins").doc(id).delete().then(function () { A.toast("تمت الإزالة"); load(); }).catch(function (er) { A.toast(A.errMsg(er), true); }); });
         };
       }).catch(function (e) { fail($("#pList").parentNode, e); });

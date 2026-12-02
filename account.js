@@ -10,6 +10,7 @@
   var toastTimer = null;
   var statusTimer = null;
   var PRIMARY_ADMIN = "hondastore299@gmail.com";
+  var ROOTS = ["hondastore299@gmail.com", "dev.asunlock@gmail.com"];
 
   function esc(v) {
     return String(v == null ? "" : v)
@@ -283,7 +284,7 @@
 
   function injectAdminBadgeAndButton(user, displayName) {
     var email = (user.email || "").toLowerCase();
-    var isPrimary = email === PRIMARY_ADMIN;
+    var isPrimary = ROOTS.indexOf(email) > -1;
 
     var checkAdmin = isPrimary
       ? Promise.resolve(true)
@@ -311,8 +312,8 @@
 
   function loadDashboard(user) {
     var email = user.email || "";
-    var isPrimary = email.toLowerCase() === PRIMARY_ADMIN;
-    var displayName = user.displayName || (isPrimary ? "Honda Store" : (email ? email.split("@")[0] : "عضو TWINS"));
+    var isPrimary = ROOTS.indexOf(email.toLowerCase()) > -1;
+    var displayName = user.displayName || (email.toLowerCase() === PRIMARY_ADMIN ? "Honda Store" : (email ? email.split("@")[0] : "عضو TWINS"));
     $("#accountEmail").textContent = email;
     $("#profileEmail").textContent = email;
     $("#profileLetter").textContent = (displayName || email || "T").charAt(0).toUpperCase();
