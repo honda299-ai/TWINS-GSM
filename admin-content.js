@@ -551,7 +551,7 @@
       { key: "hero_title1", label: "العنوان — السطر الأول", type: "text", ph: "نعيد جهازك" },
       { key: "hero_title2", label: "العنوان — السطر الملوّن", type: "text", ph: "للحياة من جديد" },
       { key: "hero_lead", label: "الفقرة التعريفية", type: "textarea", full: true, ph: "من الشاشة السوداء والـ Bootloop لفك الحمايات وإصلاح الشبكة…" },
-      { key: "hero_cta1", label: "نص الزر الرئيسي", type: "text", ph: "ابدأ طلبك الآن" },
+      { key: "hero_cta1", label: "نص الزر الرئيسي", type: "text", ph: "ابدأ التصفح" },
       { key: "hero_cta2", label: "نص الزر الثانوي", type: "text", ph: "شاهد أعمالنا" },
       { key: "hero_trust_num", label: "رقم الثقة", type: "text", ph: "+502" },
       { key: "hero_trust_text", label: "نص الثقة", type: "text", ph: "جهاز تم إصلاحه بنجاح" },

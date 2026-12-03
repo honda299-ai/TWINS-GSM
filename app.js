@@ -288,7 +288,7 @@
   function initContact() {
     var c = D.contact || {};
     var wa = c.whatsapp || "#";
-    $$('#headerWhatsapp, #heroWhatsapp, #reviewWhatsapp, #faqWhatsapp, #contactWhatsapp, #floatWa').forEach(function (el) {
+    $$('#headerWhatsapp, #reviewWhatsapp, #faqWhatsapp, #contactWhatsapp, #floatWa').forEach(function (el) {
       el.href = safeHref(wa);
       el.setAttribute("data-analytics", "whatsapp");
       el.rel = "noopener noreferrer";
