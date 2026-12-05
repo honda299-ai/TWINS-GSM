@@ -59,7 +59,7 @@
         var chat = $("#rqChat"); if (!chat) { usub(); return; }
         chat.innerHTML = s.empty ? '<div class="chat-empty">لسه مفيش رسائل. ابدأ بالرد 👇</div>' : s.docs.map(function (x) {
           var m = x.data(), mine = m.from === "admin";
-          return '<div class="msg ' + (mine ? "mine" : "theirs") + '">' + (m.image && /^data:image\//.test(m.image) ? '<img class="msg-img" src="' + esc(m.image) + '" alt="صورة">' : "") + (m.text ? '<p>' + esc(m.text) + '</p>' : "") + '<small>' + (mine ? "أنت" : "العميل") + ' · ' + (m.createdAt ? A.fmt(m.createdAt) : "…") + '</small></div>';
+          return '<div class="msg ' + (mine ? "mine" : "theirs") + '">' + (m.image && /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(m.image) ? '<img class="msg-img" src="' + esc(m.image) + '" alt="صورة">' : "") + (m.text ? '<p>' + esc(m.text) + '</p>' : "") + '<small>' + (mine ? "أنت" : "العميل") + ' · ' + (m.createdAt ? A.fmt(m.createdAt) : "…") + '</small></div>';
         }).join("");
         chat.scrollTop = chat.scrollHeight;
         if (!s.empty && s.docs[s.size - 1].data().from === "customer") ref.update({ unreadAdmin: false }).catch(function () {});

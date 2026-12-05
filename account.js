@@ -21,7 +21,7 @@
   function safeHref(url) {
     var raw = String(url == null ? "" : url).trim();
     if (!raw) return "#";
-    if (/^(https?:\/\/|mailto:|tel:|\/|\.\/|\.\.\/|#)/i.test(raw)) return raw;
+    if (/^(https?:\/\/|mailto:|tel:|\/(?!\/)|\.\/|\.\.\/|#)/i.test(raw)) return raw;
     if (/^[a-zA-Z0-9_\-./]+$/.test(raw)) return raw;
     return "#";
   }
@@ -102,7 +102,7 @@
       "auth/user-not-found": "لا يوجد حساب بهذا البريد الإلكتروني.",
       "auth/wrong-password": "كلمة المرور غير صحيحة.",
       "auth/email-already-in-use": "هذا البريد الإلكتروني مستخدم بالفعل. جرّب تسجيل الدخول.",
-      "auth/weak-password": "كلمة المرور ضعيفة. استخدم 6 أحرف على الأقل.",
+      "auth/weak-password": "كلمة المرور ضعيفة. استخدم 8 أحرف على الأقل وفيها أرقام وحروف.",
       "auth/too-many-requests": "محاولات كثيرة جدًا. انتظر قليلًا ثم حاول مرة أخرى.",
       "auth/network-request-failed": "تعذر الاتصال. تأكد من الإنترنت وحاول مرة أخرى.",
       "auth/operation-not-allowed": "تسجيل الدخول بالبريد وكلمة المرور غير مفعّل في Firebase.",
@@ -223,7 +223,7 @@
     if (!email) { showError("أدخل البريد الإلكتروني."); $("#authEmail").focus(); return; }
     if (!validateEmail(email)) { showError("أدخل بريدًا إلكترونيًا صحيحًا."); $("#authEmail").focus(); return; }
     if (!password) { showError("أدخل كلمة المرور."); $("#authPassword").focus(); return; }
-    if (password.length < 6) { showError("كلمة المرور يجب أن تكون 6 أحرف على الأقل."); $("#authPassword").focus(); return; }
+    if (mode === "register" && !(window.TWINS_SECURE ? window.TWINS_SECURE.strongPassword(password) : password.length >= 8)) { showError("كلمة المرور لازم تكون 8 أحرف على الأقل وفيها أرقام وحروف."); $("#authPassword").focus(); return; }
     if (mode === "register" && name.length > 60) { showError("الاسم طويل جدًا."); $("#authName").focus(); return; }
 
     setLoading(true);

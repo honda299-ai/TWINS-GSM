@@ -24,7 +24,7 @@
   function safeHref(url, fallback) {
     var raw = String(url == null ? "" : url).trim();
     if (!raw) return fallback || "#";
-    if (/^(https?:\/\/|mailto:|tel:|\/|\.\/|\.\.\/|#)/i.test(raw)) return raw;
+    if (/^(https?:\/\/|mailto:|tel:|\/(?!\/)|\.\/|\.\.\/|#)/i.test(raw)) return raw;
     if (/^[a-zA-Z0-9_\-./]+$/.test(raw)) return raw; // relative local paths like tools/file.zip
     return fallback || "#";
   }
@@ -34,7 +34,7 @@
     var raw = String(url == null ? "" : url).trim();
     if (!raw) return "";
     if (/^data:image\/(png|jpe?g|webp|gif);base64,[a-z0-9+\/=]+$/i.test(raw)) return raw;
-    if (/^(https?:\/\/|\/|\.\/|\.\.\/)/i.test(raw)) return raw;
+    if (/^(https?:\/\/|\/(?!\/)|\.\/|\.\.\/)/i.test(raw)) return raw;
     if (/^[a-zA-Z0-9_\-./]+$/.test(raw)) return raw;
     return "";
   }
@@ -359,7 +359,7 @@
     grid.innerHTML = list.map(function (w) {
       var img = safeImg(w.image);
       var visual = img ?
-        '<div class="work-visual has-image"><img src="' + esc(img) + '" alt="' + esc((w.brand || "") + " " + (w.model || "")) + '" loading="lazy" onerror="this.parentElement.classList.remove(\'has-image\');this.remove();this.parentElement.innerHTML=\'<div class=\\\'work-device\\\'></div>\'"></div>' :
+        '<div class="work-visual has-image"><img src="' + esc(img) + '" alt="' + esc((w.brand || "") + " " + (w.model || "")) + '" loading="lazy" data-fallback="work"></div>' :
         '<div class="work-visual"><div class="work-device"></div></div>';
       return '<article class="work-card reveal visible' + (img ? ' has-photo' : '') + '"' + (img ? ' tabindex="0" role="button" aria-label="عرض صورة ' + esc(w.model || "") + '"' : '') + '>' +
         '<span class="work-badge">✓ تم الإصلاح</span>' +

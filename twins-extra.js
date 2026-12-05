@@ -104,7 +104,7 @@
     if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = "https://" + u.replace(/^\/\//, "");
     return /^https?:\/\/[^\s"'<>]+$/i.test(u) ? u : "";
   };
-  function img(i) { return i.image && /^(data:image\/|https:\/\/)/.test(i.image) ? i.image : ""; }
+  function img(i) { return i.image && /^(data:image\/(png|jpe?g|webp|gif);base64,|https:\/\/)/i.test(i.image) ? i.image : ""; }
   window.TWINS_PRO_CARD = function (i) {
     var k = REG.push(i) - 1, im = img(i);
     return '<div class="pro-item" role="button" tabindex="0" data-pro="' + k + '">' + (im ? '<img class="card-img" src="' + esc(im) + '" alt="" loading="lazy">' : '<div class="pro-ico">🔐</div>') +

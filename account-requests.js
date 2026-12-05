@@ -20,7 +20,7 @@
       var chat = host.querySelector("[data-chat]"); if (!chat) return;
       chat.innerHTML = s.empty ? '<div class="chat-empty">ابعت رسالتك وهنرد عليك هنا.</div>' : s.docs.map(function (x) {
         var m = x.data(), mine = m.from === "customer";
-        return '<div class="msg ' + (mine ? "mine" : "theirs") + '">' + (m.image && /^data:image\//.test(m.image) ? '<img class="msg-img" src="' + esc(m.image) + '" alt="صورة">' : "") + (m.text ? '<p>' + esc(m.text) + '</p>' : "") + '<small>' + (mine ? "أنت" : "الدعم") + ' · ' + (m.createdAt ? fmt(m.createdAt) : "…") + '</small></div>';
+        return '<div class="msg ' + (mine ? "mine" : "theirs") + '">' + (m.image && /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(m.image) ? '<img class="msg-img" src="' + esc(m.image) + '" alt="صورة">' : "") + (m.text ? '<p>' + esc(m.text) + '</p>' : "") + '<small>' + (mine ? "أنت" : "الدعم") + ' · ' + (m.createdAt ? fmt(m.createdAt) : "…") + '</small></div>';
       }).join("");
       chat.scrollTop = chat.scrollHeight;
       if (!s.empty && s.docs[s.size - 1].data().from === "admin") ref.update({ unreadCustomer: false }).catch(function () {});
@@ -42,7 +42,7 @@
     var box = $("#reqList2"), keep = {};
     Object.keys(open).forEach(function (id) { var c = box.querySelector('[data-id="' + id + '"] .req-thread'); if (c) keep[id] = c; });
     box.innerHTML = docs.length ? docs.map(function (d) {
-      return '<div class="req-card" data-id="' + d._id + '"><div class="req-card-head"><div><b>' + esc(d.device || "جهاز") + '</b><small>' + esc(d.service || "") + ' · ' + (d.createdAt ? fmt(d.createdAt) : "…") + '</small></div>' +
+      return '<div class="req-card" data-id="' + esc(d._id) + '"><div class="req-card-head"><div><b>' + esc(d.device || "جهاز") + '</b><small>' + esc(d.service || "") + ' · ' + (d.createdAt ? fmt(d.createdAt) : "…") + '</small></div>' +
         '<button type="button" class="btn btn-ghost btn-sm" data-toggle>' + (d.unreadCustomer ? '<i class="unread-dot"></i>' : "") + '💬 المحادثة</button></div>' + steps(d.status) +
         (d.lastText ? '<small class="last-msg">' + (d.lastFrom === "admin" ? "الدعم: " : "أنت: ") + esc(d.lastText) + '</small>' : "") + rate(d) + '<div class="req-thread" hidden></div></div>';
     }).join("") : '<div class="empty-state">لسه ماعندكش طلبات. ابعت أول طلب من النموذج.</div>';

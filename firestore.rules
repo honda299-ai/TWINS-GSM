@@ -112,7 +112,8 @@ service cloud.firestore {
     }
     match /redemptions/{rid} {
       allow read: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
-      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid && rid == request.resource.data.code + '_' + request.auth.uid;
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid && rid == request.resource.data.code + '_' + request.auth.uid
+        && request.resource.data.keys().size() <= 10;
       allow update, delete: if false;
     }
     match /memberships/{uid} {
@@ -132,7 +133,8 @@ service cloud.firestore {
         && request.resource.data.status == 'pending'
         && request.resource.data.text is string && request.resource.data.text.size() >= 5 && request.resource.data.text.size() <= 400
         && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
-        && request.resource.data.name is string && request.resource.data.name.size() <= 60;
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && request.resource.data.keys().size() <= 12;
       allow update: if isAdmin();
       allow delete: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
     }
@@ -141,23 +143,29 @@ service cloud.firestore {
       allow read: if isOwner(uid) || isAdmin();
       allow create: if isRoot()
         || (isAdmin() && !(request.resource.data.get('email', '') in ['hondastore299@gmail.com', 'dev.asunlock@gmail.com']))
-        || (isOwner(uid) && request.resource.data.role == 'member' && !('blocked' in request.resource.data) && ownEmailOnly());
+        || (isOwner(uid) && request.resource.data.role == 'member' && !('blocked' in request.resource.data) && ownEmailOnly()
+            && request.resource.data.keys().size() <= 25);
       allow update: if canManageUser()
         || (isOwner(uid) && request.resource.data.role == resource.data.role
             && request.resource.data.get('blocked', false) == resource.data.get('blocked', false)
-            && request.resource.data.get('email', '') == resource.data.get('email', ''));
+            && request.resource.data.get('email', '') == resource.data.get('email', '')
+            && request.resource.data.keys().size() <= 25);
       allow delete: if canManageUser();
     }
 
     match /downloads/{id} {
       allow read: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
-      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid && notBlocked();
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid && notBlocked()
+        && request.resource.data.keys().size() <= 12;
       allow update, delete: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
     }
 
     match /requests/{id} {
       allow read: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
-      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid && request.resource.data.status == 'جديد' && notBlocked();
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid && request.resource.data.status == 'جديد' && notBlocked()
+        && request.resource.data.keys().size() <= 20
+        && request.resource.data.get('device', '') is string && request.resource.data.get('device', '').size() <= 120
+        && request.resource.data.get('note', '') is string && request.resource.data.get('note', '').size() <= 2000;
       // العميل يقدر يحدّث مؤشرات المحادثة فقط (مش الحالة ولا بيانات الطلب)
       allow update: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid
         && request.resource.data.status == resource.data.status
@@ -172,7 +180,7 @@ service cloud.firestore {
       allow create: if request.auth != null && notBlocked()
         && request.resource.data.text is string && request.resource.data.text.size() <= 1000
         && (request.resource.data.text.size() >= 1 || request.resource.data.get('image', '') != '')
-        && (request.resource.data.get('image', '') == '' || (request.resource.data.image is string && request.resource.data.image[0:11] == 'data:image/' && request.resource.data.image.size() < 220000))
+        && (request.resource.data.get('image', '') == '' || (request.resource.data.image is string && request.resource.data.image.matches('data:image/(png|jpeg|jpg|webp|gif);base64,.*') && request.resource.data.image.size() < 220000))
         && ((isAdmin() && request.resource.data.from == 'admin')
           || (request.resource.data.from == 'customer' && request.resource.data.uid == request.auth.uid
               && get(/databases/$(database)/documents/requests/$(id)).data.uid == request.auth.uid));
@@ -183,7 +191,8 @@ service cloud.firestore {
     // سجل النشاط: إضافة فقط من الأدمن، والقراءة للأدمن
     match /activity/{id} {
       allow read: if isAdmin();
-      allow create: if isAdmin() && request.resource.data.by == request.auth.token.email;
+      allow create: if isAdmin() && request.resource.data.by == request.auth.token.email
+        && request.resource.data.keys().size() <= 12;
       allow update, delete: if false;
     }
 

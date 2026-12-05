@@ -311,11 +311,11 @@
       list.innerHTML = docs.map(function (d) {
         var thumb = "";
         if (sec.imageKey && d[sec.imageKey] && d[sec.imageKey] !== "#") {
-          thumb = '<img class="thumb" src="' + esc(d[sec.imageKey]) + '" alt="" onerror="this.style.display=\'none\'" />';
+          thumb = '<img class="thumb" src="' + esc(d[sec.imageKey]) + '" alt="" data-fallback="hide" />';
         }
         var fileLink = "";
         if (sec.fileKey && d[sec.fileKey] && d[sec.fileKey] !== "#") {
-          fileLink = ' <a href="' + esc(d[sec.fileKey]) + '" target="_blank" rel="noopener">فتح الملف ↗</a>';
+          fileLink = ' <a href="' + esc(window.TWINS_SECURE.safeLink(d[sec.fileKey])) + '" target="_blank" rel="noopener noreferrer">فتح الملف ↗</a>';
         }
         return '<div class="ctrl-row">' + thumb +
           '<div class="main"><b>' + esc(sec.titleFn(d)) + '</b><small>' + esc(sec.subFn(d)) + fileLink + '</small></div>' +
