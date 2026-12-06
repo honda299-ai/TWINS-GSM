@@ -53,7 +53,7 @@
     var btn = $("#loginBtn");
     if (!btn) return;
     btn.disabled = !!busy;
-    btn.textContent = busy ? "جاري الدخول…" : "دخول ←";
+    btn.textContent = busy ? "جاري الدخول…" : "دخول";
   }
 
   function withTimeout(promise, ms) {
@@ -109,9 +109,45 @@
     return ref.put(file).then(function () { return ref.getDownloadURL(); });
   }
 
+
+  /* ---------------- الأيقونات والمجموعات ---------------- */
+  var ICONS = {
+    overview: '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+    serverPlans: '<path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>',
+    serverResults: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+    serverTools: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',
+    serverFaqs: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+    serverSettings: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+    works: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+    tools: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+    services: '<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
+    stats: '<path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16v-3"/>',
+    steps: '<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
+    testimonials: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+    faqs: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+    toolCategories: '<path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r=".5"/>',
+    workCategories: '<path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r=".5"/>',
+    site: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+    requests: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+    downloads: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+    admins: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>'
+  };
+  function ico(id) {
+    return '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[id] || ICONS.overview) + '</svg>';
+  }
+  var GROUPS = [
+    { t: "الرئيسية", ids: ["overview"] },
+    { t: "صفحة السيرفر", ids: ["serverPlans", "serverResults", "serverTools", "serverFaqs", "serverSettings"] },
+    { t: "محتوى الموقع", ids: ["works", "tools", "services", "stats", "steps", "testimonials", "faqs", "toolCategories", "workCategories"] },
+    { t: "العملاء والتواصل", ids: ["requests", "users", "downloads", "site"] },
+    { t: "الإدارة", ids: ["admins"] }
+  ];
+
   /* ---------------- Sections ---------------- */
 
   var SECTIONS = [
+    { id: "overview", title: "نظرة عامة", icon: "", desc: "ملخص سريع وروابط مباشرة لأهم الأقسام.", special: true },
     {
       id: "works", title: "الصور والأعمال", icon: "🖼",
       desc: "الصورة اللي بتظهر في معرض الأعمال مع الموديل والوصف.",
@@ -227,22 +263,7 @@
         { key: "order", label: "الترتيب", type: "number" }
       ]
     },
-    {
-      id: "serverPlans", title: "السيرفر: الباقات والأسعار", icon: "◧",
-      desc: "جدول الاشتراك اللي بيظهر في صفحة السيرفر. السعر 0 = «اسأل عن السعر».",
-      titleFn: function (d) { return d.name || "باقة بدون اسم"; },
-      subFn: function (d) { return (d.price ? d.price + " " + (d.currency || "USD") : "من غير سعر") + " · " + (d.months || 0) + " شهر" + (d.featured ? " · الأكثر طلباً" : ""); },
-      fields: [
-        { key: "name", label: "اسم الباقة", type: "text", required: true },
-        { key: "months", label: "المدة (بالشهور)", type: "number" },
-        { key: "price", label: "السعر", type: "number" },
-        { key: "currency", label: "عملة السعر", type: "select", options: ["USD", "EGP"] },
-        { key: "badge", label: "شارة (اختياري)", type: "text" },
-        { key: "featured", label: "الأكثر طلباً (تمييز)", type: "checkbox" },
-        { key: "perks", label: "المميزات (كل سطر ميزة)", type: "textarea", full: true },
-        { key: "order", label: "الترتيب", type: "number" }
-      ]
-    },
+    { id: "serverPlans", title: "جدول الأسعار (الباقات)", icon: "", desc: "عدّل الأسعار والمدد والمميزات كلها من مكان واحد، ثم اضغط «حفظ كل التعديلات».", special: true },
     {
       id: "serverTools", title: "السيرفر: الأدوات", icon: "◧",
       desc: "الأدوات اللي بتظهر في صفحة السيرفر مع صورتها ورابط التحميل.",
@@ -463,6 +484,106 @@
     list.innerHTML = '<div class="ctrl-empty">بيانات التواصل بتظهر في الهيدر والفوتر وصفحة التواصل.</div>';
   }
 
+  function renderOverview() {
+    var host = $("#sec-overview"), list = $("#list-overview", host);
+    $("#form-overview", host).hidden = true;
+    var cards = [
+      ["serverPlans", "باقات السيرفر"], ["serverResults", "عمليات المشتركين"], ["serverTools", "أدوات السيرفر"],
+      ["works", "أعمال الموقع"], ["requests", "طلبات العملاء"], ["users", "الأعضاء"]
+    ];
+    list.innerHTML = '<div class="ov-grid">' + cards.map(function (c) {
+      return '<button type="button" class="ov-card" data-open="' + c[0] + '">' + ico(c[0]) + '<b id="ov-' + c[0] + '">-</b><span>' + esc(c[1]) + '</span></button>';
+    }).join("") + '</div>' +
+      '<div class="ov-actions">' +
+      '<a class="btn btn-primary btn-sm" href="server.html" target="_blank" rel="noopener noreferrer">صفحة السيرفر</a>' +
+      '<a class="btn btn-ghost btn-sm" href="server.html?demo" target="_blank" rel="noopener noreferrer">معاينة بأمثلة تجريبية</a>' +
+      '<a class="btn btn-ghost btn-sm" href="index.html" target="_blank" rel="noopener noreferrer">الموقع الرئيسي</a></div>' +
+      '<div class="ov-tip"><b>نصيحة:</b> للأسعار افتح «جدول الأسعار»، وللعمليات «عمليات المشتركين» وضيف صورة قبل وبعد لكل عملية. أي تعديل بيظهر على الموقع فوراً.</div>';
+    cards.forEach(function (c) {
+      db.collection(c[0]).limit(500).get().then(function (snap) {
+        var el = $("#ov-" + c[0]); if (el) el.textContent = snap.size >= 500 ? "500+" : snap.size;
+      }).catch(function () { var el = $("#ov-" + c[0]); if (el) el.textContent = "-"; });
+    });
+  }
+
+  /* محرر الأسعار السريع: كل الباقات في صفحة واحدة وحفظ بضغطة */
+  function renderServerPlans() {
+    var host = $("#sec-serverPlans"), list = $("#list-serverPlans", host);
+    $("#form-serverPlans", host).hidden = true;
+    list.innerHTML = '<div class="ctrl-empty">جاري التحميل...</div>';
+
+    Promise.all([db.collection("serverPlans").get(), db.doc("site/server").get()]).then(function (r) {
+      var plans = r[0].docs.map(function (d) { var x = d.data() || {}; x._id = d.id; return x; })
+        .sort(function (a, b) { return Number(a.order || 0) - Number(b.order || 0); });
+      var st = r[1].exists ? (r[1].data() || {}) : {};
+      var removed = [];
+
+      list.innerHTML =
+        '<div class="pr-bar"><label>سعر الدولار بالجنيه<input class="cp-in" type="number" step="0.01" min="0" id="pr-rate" value="' + esc(st.rate || 0) + '" /></label>' +
+        '<p>لو كتبت سعر الدولار هيظهر للزائر زرار تبديل بين الدولار والجنيه. سيبه 0 لإخفاء الزرار. السعر 0 في أي باقة = «اسأل عن السعر».</p></div>' +
+        '<div class="pr-cards" id="pr-cards"></div>' +
+        '<div class="pr-actions"><button class="btn btn-ghost btn-sm" type="button" id="pr-add">+ إضافة باقة</button>' +
+        '<button class="btn btn-primary" type="button" id="pr-save">حفظ كل التعديلات</button><span class="pr-note" id="pr-note"></span></div>';
+
+      var cards = $("#pr-cards", list);
+      function cardHtml(p, i) {
+        return '<div class="pr-card' + (p.featured ? " hot" : "") + '" data-id="' + esc(p._id || "") + '">' +
+          '<div class="pr-top"><label>اسم الباقة<input class="cp-in" data-k="name" type="text" value="' + esc(p.name || "") + '" /></label>' +
+          '<button type="button" class="icon-btn danger" data-del title="حذف الباقة">حذف</button></div>' +
+          '<div class="pr-row"><label>السعر<input class="cp-in" data-k="price" type="number" min="0" step="0.01" value="' + esc(p.price || 0) + '" /></label>' +
+          '<label>العملة<select class="cp-in" data-k="currency"><option value="USD"' + (p.currency === "EGP" ? "" : " selected") + '>USD $</option><option value="EGP"' + (p.currency === "EGP" ? " selected" : "") + '>EGP ج.م</option></select></label></div>' +
+          '<div class="pr-row"><label>المدة (شهور)<input class="cp-in" data-k="months" type="number" min="0" value="' + esc(p.months || 0) + '" /></label>' +
+          '<label>الترتيب<input class="cp-in" data-k="order" type="number" value="' + esc(p.order == null ? i : p.order) + '" /></label></div>' +
+          '<label class="pr-hot"><input data-k="featured" type="checkbox"' + (p.featured ? " checked" : "") + ' /> الأكثر طلباً (تمييز)</label>' +
+          '<label>شارة اختيارية<input class="cp-in" data-k="badge" type="text" value="' + esc(p.badge || "") + '" /></label>' +
+          '<label>المميزات (كل سطر ميزة)<textarea class="cp-in" data-k="perks">' + esc(p.perks || "") + '</textarea></label></div>';
+      }
+      function paint() { cards.innerHTML = plans.map(cardHtml).join("") || '<div class="ctrl-empty">مفيش باقات. اضغط «+ إضافة باقة».</div>'; }
+      paint();
+
+      cards.addEventListener("click", function (e) {
+        var del = e.target.closest("[data-del]");
+        if (!del) return;
+        var card = del.closest(".pr-card"), id = card.getAttribute("data-id");
+        if (id) removed.push(id);
+        card.classList.add("gone");
+        card.setAttribute("data-gone", "1");
+      });
+      cards.addEventListener("change", function (e) {
+        if (e.target.matches('[data-k="featured"]')) e.target.closest(".pr-card").classList.toggle("hot", e.target.checked);
+      });
+      $("#pr-add", list).addEventListener("click", function () {
+        var empty = cards.querySelector(".ctrl-empty"); if (empty) empty.remove();
+        var n = cards.querySelectorAll(".pr-card").length;
+        cards.insertAdjacentHTML("beforeend", cardHtml({ currency: "USD", order: n }, n));
+        cards.lastElementChild.querySelector('[data-k="name"]').focus();
+      });
+      $("#pr-save", list).addEventListener("click", function () {
+        var btn = this, batch = db.batch(), bad = false, count = 0;
+        $$(".pr-card", cards).forEach(function (card) {
+          if (card.getAttribute("data-gone")) return;
+          var d = {};
+          $$("[data-k]", card).forEach(function (el) {
+            var k = el.getAttribute("data-k");
+            d[k] = el.type === "checkbox" ? el.checked : (el.type === "number" ? Number(el.value || 0) : String(el.value || "").trim());
+          });
+          if (!d.name) { bad = true; return; }
+          var id = card.getAttribute("data-id");
+          batch.set(id ? db.collection("serverPlans").doc(id) : db.collection("serverPlans").doc(), d, { merge: true });
+          count++;
+        });
+        if (bad) { toast("اكتب اسم لكل باقة الأول."); return; }
+        removed.forEach(function (id) { batch.delete(db.collection("serverPlans").doc(id)); });
+        batch.set(db.doc("site/server"), { rate: Number($("#pr-rate", list).value || 0), pricesUpdated: new Date().toISOString() }, { merge: true });
+        btn.disabled = true;
+        batch.commit().then(function () { toast("تم حفظ " + count + " باقة"); renderServerPlans(); })
+          .catch(function (err) { toast("خطأ: " + (err && err.message ? err.message : err)); btn.disabled = false; });
+      });
+    }).catch(function (err) {
+      list.innerHTML = '<div class="ctrl-empty">تعذر تحميل الباقات: ' + esc(err && err.message ? err.message : err) + '</div>';
+    });
+  }
+
   function renderServerSettings() {
     var host = $("#sec-serverSettings");
     var list = $("#list-serverSettings", host);
@@ -598,17 +719,32 @@
     var nav = $("#ctrlNav");
     var host = $("#sectionHost");
 
-    nav.innerHTML = SECTIONS.map(function (s) {
-      return '<button type="button" data-goto="' + s.id + '"><span aria-hidden="true">' + s.icon + '</span><span>' + esc(s.title) + '</span></button>';
-    }).join("");
+    var byId = {};
+    SECTIONS.forEach(function (s) { byId[s.id] = s; });
+    var used = {};
+    var navHtml = "";
+    GROUPS.forEach(function (g) {
+      var items = g.ids.filter(function (id) { return byId[id]; });
+      if (!items.length) return;
+      navHtml += '<div class="cp-group">' + esc(g.t) + '</div>';
+      items.forEach(function (id) {
+        used[id] = 1;
+        navHtml += '<button type="button" data-goto="' + id + '">' + ico(id) + '<span>' + esc(byId[id].title) + '</span></button>';
+      });
+    });
+    SECTIONS.forEach(function (s) {
+      if (used[s.id]) return;
+      navHtml += '<button type="button" data-goto="' + s.id + '">' + ico(s.id) + '<span>' + esc(s.title) + '</span></button>';
+    });
+    nav.innerHTML = navHtml;
 
     host.innerHTML = SECTIONS.map(function (s) {
       var form = s.special || s.id === "admins" ? '<form class="ctrl-form" id="form-' + s.id + '" hidden></form>'
         : formHtml(s, null);
       return '<section class="ctrl-section" id="sec-' + s.id + '">' +
-        '<div class="ctrl-head"><div><h2><span class="icon">' + s.icon + '</span>' + esc(s.title) + '</h2><p>' + esc(s.desc) + '</p></div>' +
+        '<div class="ctrl-head"><div><h2>' + esc(s.title) + '</h2><p>' + esc(s.desc) + '</p></div>' +
         (s.special ? "" : '<button class="btn btn-primary btn-sm" type="button" data-add="' + s.id + '">+ إضافة</button>') +
-        '</div>' + form + '<div class="ctrl-list" id="list-' + s.id + '"><div class="ctrl-empty">جاري التحميل…</div></div></section>';
+        '</div>' + form + '<div class="ctrl-list" id="list-' + s.id + '"><div class="ctrl-empty">جاري التحميل...</div></div></section>';
     }).join("");
 
     SECTIONS.forEach(function (s) {
@@ -652,19 +788,39 @@
 
     renderSite();
     renderServerSettings();
+    renderOverview();
+    renderServerPlans();
     renderRequests();
     renderReadOnly("users", ["name", "email", "role"]);
     renderReadOnly("downloads", ["toolName", "email"]);
     renderAdmins();
 
+    function groupOf(id) {
+      for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i].ids.indexOf(id) > -1) return GROUPS[i].t;
+      return "لوحة التحكم";
+    }
+    function showSection(id, noHash) {
+      if (!byId[id]) id = "overview";
+      $$(".ctrl-section").forEach(function (el) { el.classList.toggle("active", el.id === "sec-" + id); });
+      $$("#ctrlNav button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-goto") === id); });
+      $("#pageTitle").textContent = byId[id].title;
+      $("#pageGroup").textContent = groupOf(id);
+      document.body.classList.remove("admin-menu-open");
+      var mt = $("#menuToggle"); if (mt) mt.setAttribute("aria-expanded", "false");
+      if (!noHash) { try { history.replaceState(null, "", "#" + id); } catch (e) { /* ignore */ } }
+      window.scrollTo(0, 0);
+    }
+    window.__cpShow = showSection;
+
     nav.addEventListener("click", function (e) {
       var btn = e.target.closest("[data-goto]");
-      if (!btn) return;
-      $$(".ctrl-section").forEach(function (el) { el.classList.remove("is-target"); });
-      var target = $("#sec-" + btn.getAttribute("data-goto"));
-      if (target) { target.classList.add("is-target"); target.scrollIntoView({ behavior: "smooth", block: "start" }); }
-      document.body.classList.remove("admin-menu-open");
+      if (btn) showSection(btn.getAttribute("data-goto"));
     });
+    host.addEventListener("click", function (e) {
+      var go = e.target.closest("[data-open]");
+      if (go) showSection(go.getAttribute("data-open"));
+    });
+    showSection((location.hash || "").replace("#", "") || "overview", true);
   }
 
   /* ---------------- Auth ---------------- */
@@ -702,6 +858,8 @@
     });
 
     $("#logoutBtn").addEventListener("click", function () { auth.signOut(); });
+    $("#navBackdrop").addEventListener("click", function () { document.body.classList.remove("admin-menu-open"); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") document.body.classList.remove("admin-menu-open"); });
     $("#menuToggle").addEventListener("click", function () {
       var open = document.body.classList.toggle("admin-menu-open");
       $("#menuToggle").setAttribute("aria-expanded", String(open));
@@ -740,7 +898,7 @@
         }
         $("#loginView").hidden = true;
         $("#panelView").hidden = false;
-        $("#userEmail").textContent = (isPrimary ? "👑 Honda Store · " : "") + (user.email || "");
+        $("#userEmail").textContent = (isPrimary ? "Honda Store · " : "") + (user.email || "");
         buildPanel();
       }).catch(function (err) { showError(friendlyLoginError(err)); });
     }, function (err) {
