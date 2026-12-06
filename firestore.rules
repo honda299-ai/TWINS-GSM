@@ -64,6 +64,7 @@ service cloud.firestore {
     match /serverTools/{doc}           { allow read: if true; allow write: if isAdmin(); }
     match /serverResults/{doc}         { allow read: if true; allow write: if isAdmin(); }
     match /serverFaqs/{doc}            { allow read: if true; allow write: if isAdmin(); }
+    match /serverClients/{doc}         { allow read, write: if isAdmin(); }
     match /site/{doc}                  { allow read: if true; allow write: if isAdmin(); }
 
     // مكتبة الصور: للأدمن والشركاء فقط

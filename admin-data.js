@@ -21,7 +21,7 @@
       var S = r[names.length].exists ? r[names.length].data() : {};
       var C = r[names.length + 1].exists ? r[names.length + 1].data() : null;
 
-      var cards = [["tools", "الأدوات", "⬇"], ["works", "الأعمال", "🖼"], ["services", "الخدمات", "⚙"], ["testimonials", "الآراء", "⭐"], ["requests", "الطلبات", "📥"], ["users", "الأعضاء", "👥"], ["downloads", "التحميلات", "📈"], ["faqs", "الأسئلة", "❓"]];
+      var cards = [["tools", "الأدوات", (A.svg ? A.svg("tools") : "")], ["works", "الأعمال", (A.svg ? A.svg("works") : "")], ["services", "الخدمات", (A.svg ? A.svg("services") : "")], ["testimonials", "الآراء", (A.svg ? A.svg("testimonials") : "")], ["requests", "الطلبات", (A.svg ? A.svg("requests") : "")], ["users", "الأعضاء", (A.svg ? A.svg("users") : "")], ["downloads", "التحميلات", (A.svg ? A.svg("downloads") : "")], ["faqs", "الأسئلة", (A.svg ? A.svg("faqs") : "")]];
 
       var newReq = data.requests.filter(function (x) { return !x.status || x.status === "جديد"; }).length;
       var unseeded = A.SEED_NAMES.filter(function (n) { return !data[n].length && D[n] && D[n].length; });

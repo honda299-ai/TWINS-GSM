@@ -509,6 +509,7 @@
     };
   }
 
+  A.collectionView = collectionView;
   Object.keys(SCHEMAS).forEach(function (n) { A.views[n] = collectionView(n); });
 })(window.ADM);
 

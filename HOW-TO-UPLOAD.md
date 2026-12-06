@@ -1,24 +1,28 @@
-# رفع التعديلات على GitHub (مهم)
+# رفع التعديلات على GitHub
 
-1. فك الضغط عن `TWINS-GSM-upload.zip`. هتلاقي الملفات مباشرة (index.html و control.html ...) من غير فولدر بره.
-2. افتح الريبو على GitHub ← Add file ← Upload files.
-3. اسحب كل الملفات والفولدرات اللي جوه (`tools` و`.github` كمان) مش فولدر واحد بره. لازم index.html يبقى في جذر الريبو.
-4. اضغط Commit changes.
-5. افتح تبويب Actions وانتظر العلامة الخضرا (حوالي دقيقة).
-6. افتح الموقع واضغط Ctrl+F5 (أو امسح الكاش).
+1. فك الضغط عن `TWINS-GSM-upload.zip`. الملفات هتبقى مباشرة (index.html و admin.html ...) من غير فولدر بره.
+2. افتح الريبو على GitHub ثم Add file ثم Upload files.
+3. اسحب كل الملفات والفولدرات اللي جوه (ومعاها `tools` و`.github`). لازم index.html يبقى في جذر الريبو.
+4. اضغط Commit changes، وبعدها افتح تبويب Actions وانتظر العلامة الخضرا.
+5. افتح `admin.html` واضغط Ctrl+F5.
 
-## إزاي تتأكد إن التعديل اتنشر
-- في أول الموقع هتلاقي كلمة «السيرفر» في القايمة واللوجو الجديد (TG) جنب اسم TWINS GSM.
-- افتح `control.html`: هتلاقي القايمة الجانبية الجديدة، وتحت فيها «نسخة اللوحة: 2026.12.06-r2».
-- افتح `server.html`: صفحة اشتراك السيرفر.
-- لو ظهر رقم نسخة مختلف أو مفيش رقم: الملفات القديمة لسه منشورة.
+## لازم تنشر قواعد Firestore (مهم)
+أقسام السيرفر الجديدة (ومنها مشتركو السيرفر) محتاجة قواعد جديدة، وإلا الحفظ هيفشل.
+Firebase Console ثم Firestore Database ثم Rules، الصق محتوى `firestore.rules` واضغط Publish.
 
-## بعد الرفع
-- انشر قواعد Firestore (firestore.rules) من الكونسول أو `firebase deploy --only firestore:rules`، عشان أقسام السيرفر الجديدة تشتغل.
-- للمعاينة بأمثلة: `server.html?demo`.
+## إزاي تتأكد إن النسخة اتنشرت
+- في `admin.html` هتلاقي في القايمة الجانبية مجموعة اسمها «السيرفر»، وفي أعلاها اللوجو الجديد ورقم النسخة `v2026.12.06-r3`.
+- لو لسه شايف `v2026.11.28-3` يبقى الملفات القديمة لسه منشورة.
+
+## اللي اتضاف
+- لوحة السيرفر: ملخص المشتركين، اللي قارب ينتهي، الإيرادات، وروابط سريعة.
+- مشتركو السيرفر: اسم العميل، رقمه، الباقة، تاريخ البداية والمدة وتاريخ الانتهاء (بيتحسب لوحده)، المبلغ المدفوع بالجنيه أو الدولار، تجديد بضغطة، سجل مدفوعات، وتذكير واتساب.
+- تنبيه في نظرة عامة وشارة على القايمة بعدد الاشتراكات اللي قاربت أو انتهت.
+- الباقات والأسعار (جدول واحد وحفظ بضغطة)، عمليات المشتركين (قبل وبعد)، أدوات السيرفر، أسئلة السيرفر، وإعدادات الصفحة.
+- شكل جديد للوحة: لوجو، أيقونات، وتنسيق متناسق للنظرة العامة.
 
 ## ملفات جديدة
-server.html, server.css, server.js, server-data.js, security.js, admin-start.js, logo-tile.png, logo-tile-192.png, logo-tile-64.png
+admin-server.js, admin-modern.css, server.html, server.css, server.js, server-data.js, security.js, admin-start.js, logo-tile.png, logo-tile-192.png, logo-tile-64.png
 
 ## ملفات اتعدلت
-index.html, account.html, admin.html, control.html, control.css, control.js, styles.css, app.js, account.js, account-requests.js, admin-requests.js, twins-extra.js, firestore.rules, storage.rules, firebase.json, .github/workflows/static.yml
+admin.html, admin-content.js, admin-data.js, index.html, styles.css, firestore.rules (وباقي صفحات HTML لتحديث رقم النسخة)

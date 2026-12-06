@@ -305,8 +305,9 @@
   }
 
   function apply(data) {
-    S.settings = data.settings || {}; S.plans = (data.plans || []).slice().sort(byOrder); S.tools = (data.tools || []).slice().sort(byOrder);
-    S.results = (data.results || []).slice().sort(byOrder); S.faqs = (data.faqs || []).slice().sort(byOrder);
+    function vis(a) { return (a || []).filter(function (x) { return x.active !== false; }).sort(byOrder); }
+    S.settings = data.settings || {}; S.plans = vis(data.plans); S.tools = vis(data.tools);
+    S.results = vis(data.results); S.faqs = vis(data.faqs);
     S.wa = waNumber(S.waUrl);
     renderAll();
   }
