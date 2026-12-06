@@ -137,3 +137,36 @@
   .admin-body .ov-card { grid-template-columns: 1fr; padding: 14px; row-gap: 6px; }
   .admin-body .ov-card .ico { grid-row: auto; width: 38px; height: 38px; }
 }
+
+/* ============================================================
+   محرر الباقات المنظّم (pl-*)
+   ============================================================ */
+.pl-list { display: grid; gap: 20px; }
+.pl-card { --pc: #ff7a1a; border-radius: 22px; background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--pc); overflow: hidden; transition: box-shadow .2s; }
+.pl-card.hot { box-shadow: 0 0 0 1px var(--pc), 0 18px 46px rgba(0,0,0,.25); }
+.pl-head { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.025); }
+.pl-num { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: var(--pc); color: #0b0b0c; font-weight: 900; font-size: 14px; flex: none; }
+.pl-title { flex: 1; min-width: 0; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-tools { display: flex; gap: 6px; }
+.pl-body { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 24px; padding: 20px; }
+.pl-side, .pl-main { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.pl-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.pl-f { display: grid; gap: 6px; min-width: 0; font-size: 12px; font-weight: 800; color: var(--muted); }
+.pl-f.full { grid-column: 1 / -1; }
+.pl-f input, .pl-f select { width: 100%; min-width: 0; box-sizing: border-box; }
+.pl-check { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; }
+.pl-colors { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+.pl-sw { width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgba(255,255,255,.18); background: var(--c); cursor: pointer; padding: 0; transition: transform .15s; }
+.pl-sw:hover { transform: scale(1.12); }
+.pl-sw.def { background: conic-gradient(#ff7a1a, #ff7eb6, #8b7bff, #ff7a1a); }
+.pl-sw.on { outline: 2px solid var(--text); outline-offset: 2px; }
+.pl-colors input[type=color] { width: 34px; height: 30px; padding: 0; border: 0; background: none; cursor: pointer; }
+.pl-feats { padding: 16px; border-radius: 16px; background: rgba(255,255,255,.025); border: 1px solid var(--line); }
+.pl-feats-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.pl-feats-head b { font-size: 13.5px; }
+.pl-feat { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-bottom: 8px; }
+.pl-feat input { width: 100%; min-width: 0; box-sizing: border-box; }
+.pl-feat-list:empty::before { content: "مفيش مميزات لسه. اضغط «+ إضافة ميزة»."; color: var(--muted-2); font-size: 12.5px; }
+.pl-side .img-field { grid-template-columns: 1fr; }
+@media (max-width: 1000px) { .pl-body { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .pl-grid { grid-template-columns: 1fr 1fr; } .pl-head { padding: 12px 14px; } .pl-body { padding: 14px; } }

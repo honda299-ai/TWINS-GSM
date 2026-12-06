@@ -152,3 +152,52 @@ body.sv-lock { overflow: hidden; }
   .sv-search input { width: 100%; } .sv-search { flex: 1 1 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .sv-dot { animation: none; } }
+
+/* ============================================================
+   تصميم كروت الباقات (GSM): صورة، لون مخصص، شريط شبكة، شريحة SIM
+   ============================================================ */
+#plans { position: relative; isolation: isolate; }
+#plans::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(rgba(var(--orange-rgb), .2) 1px, transparent 1px); background-size: 26px 26px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 75%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 75%, transparent); }
+
+.sv-plan { --pc: var(--orange); --pc-rgb: var(--orange-rgb); --pc-ink: #0b0b0c; padding: 0; gap: 0; overflow: hidden; border-radius: 26px; }
+.sv-plan:hover { border-color: rgba(var(--pc-rgb), .6); }
+.sv-plan.hot { border-color: var(--pc); background: linear-gradient(170deg, rgba(var(--pc-rgb), .14), var(--glass) 45%); box-shadow: 0 26px 70px rgba(var(--pc-rgb), .22); }
+.sv-plan.hot:hover { border-color: var(--pc); }
+
+.sv-plan-media { position: relative; aspect-ratio: 16 / 8; display: grid; place-items: center; overflow: hidden;
+  background: radial-gradient(120% 140% at 85% 0%, rgba(var(--pc-rgb), .38), transparent 60%), linear-gradient(160deg, rgba(var(--pc-rgb), .12), rgba(0,0,0,.25)); border-bottom: 1px solid rgba(var(--pc-rgb), .28); }
+.sv-plan-media::before { content: ""; position: absolute; inset: 0; opacity: .5; background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size: 22px 22px; }
+.sv-plan-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sv-plan-media.has-img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.62), transparent 62%); }
+.sv-plan-media.has-img::before { display: none; }
+
+.sv-sim { position: relative; width: 74px; height: 54px; border-radius: 11px; border: 2px solid rgba(var(--pc-rgb), .95);
+  background:
+    linear-gradient(rgba(var(--pc-rgb), .9), rgba(var(--pc-rgb), .9)) center / 100% 2px no-repeat,
+    linear-gradient(rgba(var(--pc-rgb), .9), rgba(var(--pc-rgb), .9)) 34% 0 / 2px 100% no-repeat,
+    linear-gradient(rgba(var(--pc-rgb), .9), rgba(var(--pc-rgb), .9)) 66% 0 / 2px 100% no-repeat,
+    rgba(var(--pc-rgb), .16);
+  box-shadow: 0 0 26px rgba(var(--pc-rgb), .45); }
+.sv-sim::after { content: ""; position: absolute; top: -2px; inset-inline-end: -2px; width: 16px; height: 16px; background: var(--surface); border-bottom-left-radius: 10px; border-bottom: 2px solid rgba(var(--pc-rgb), .95); border-left: 2px solid rgba(var(--pc-rgb), .95); }
+
+.sv-plan .sv-badge { position: absolute; top: 14px; inset-inline-start: 14px; z-index: 2; background: var(--pc); color: var(--pc-ink); }
+.sv-dur { position: absolute; z-index: 2; bottom: 12px; inset-inline-start: 14px; font-size: 12px; font-weight: 800; color: #fff; padding: 3px 13px; border-radius: 999px; background: rgba(0,0,0,.55); border: 1px solid rgba(var(--pc-rgb), .55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.sv-bars { position: absolute; z-index: 2; bottom: 12px; left: 16px; display: flex; align-items: flex-end; gap: 3px; direction: ltr; }
+.sv-bars i { display: block; width: 5px; border-radius: 2px; background: rgba(255,255,255,.28); }
+.sv-bars i:nth-child(1) { height: 7px; } .sv-bars i:nth-child(2) { height: 11px; } .sv-bars i:nth-child(3) { height: 15px; } .sv-bars i:nth-child(4) { height: 19px; }
+.sv-bars i.on { background: var(--pc); box-shadow: 0 0 8px rgba(var(--pc-rgb), .8); }
+
+.sv-plan-body { display: flex; flex-direction: column; gap: 12px; padding: 22px 24px 26px; flex: 1; }
+.sv-plan-body h3 { color: var(--text); font-size: 20px; }
+.sv-plan-desc { margin: -6px 0 0; font-size: 13px; color: var(--muted); }
+.sv-plan .sv-price { background: linear-gradient(135deg, var(--text) 35%, var(--pc)); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: -.5px; }
+.sv-plan .sv-price small { -webkit-text-fill-color: var(--muted); }
+.sv-plan .sv-price.ask { background: none; color: var(--pc); -webkit-text-fill-color: var(--pc); }
+.sv-plan .btn-primary { background: linear-gradient(135deg, var(--pc), rgba(var(--pc-rgb), .72)); color: var(--pc-ink); box-shadow: 0 10px 28px rgba(var(--pc-rgb), .35); }
+.sv-plan .btn-ghost { border-color: rgba(var(--pc-rgb), .45); }
+.sv-plan .btn-ghost:hover { background: rgba(var(--pc-rgb), .14); border-color: var(--pc); }
+
+.sv-hero-img { margin: 0 0 16px; border-radius: 16px; overflow: hidden; aspect-ratio: 16 / 9; border: 1px solid var(--glass-line); }
+.sv-hero-img img { width: 100%; height: 100%; object-fit: cover; display: block; }

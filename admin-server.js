@@ -377,53 +377,124 @@
   };
 
   /* ---------------- جدول الأسعار (الباقات) ---------------- */
+  var SWATCHES = ["#ff7a1a", "#2f9bff", "#22c55e", "#a855f7", "#ef4444", "#ec4899", "#eab308", "#14b8a6"];
+  var PLAN_IMG = { maxW: 900, maxH: 560, maxBytes: 150 * 1024 };
+  var uidSeq = 0;
+  function okColor(c) { return /^#[0-9a-f]{6}$/i.test(c || "") ? c : ""; }
+
   A.views.serverPlans = function (root) {
     root.innerHTML = '<div class="empty-state">جاري التحميل…</div>';
     Promise.all([A.col("serverPlans").get(), A.db.doc("site/server").get()]).then(function (r) {
       var plans = r[0].docs.map(function (d) { var x = d.data() || {}; x._id = d.id; return x; }).sort(function (a, b) { return num(a.order) - num(b.order); });
       var st = r[1].exists ? (r[1].data() || {}) : {};
       var removed = [];
+
       root.innerHTML =
-        '<div class="panel-head"><div><h2>الباقات والأسعار</h2><p>عدّل كل الباقات من مكان واحد وبعدين اضغط «حفظ كل التعديلات». السعر 0 = «اسأل عن السعر» في الصفحة.</p></div>' +
+        '<div class="panel-head"><div><h2>الباقات والأسعار</h2><p>كل باقة ليها صورة ولون ومميزات تضيفها بنفسك. رتّب الباقات بالأسهم، وبعدين اضغط «حفظ كل التعديلات». السعر 0 = «اسأل عن السعر».</p></div>' +
         '<div class="head-actions"><button class="btn btn-ghost btn-sm" id="spAdd" type="button">+ إضافة باقة</button><button class="btn btn-primary btn-sm" id="spSave" type="button">حفظ كل التعديلات</button></div></div>' +
         '<div class="sp-bar"><label>سعر الدولار بالجنيه<input type="number" id="spRate" min="0" step="0.01" value="' + esc(st.rate || 0) + '" /></label><p>لو كتبت سعر الدولار هيظهر للزائر زرار تبديل بين الدولار والجنيه. سيبه 0 لإخفاء الزرار.</p></div>' +
-        '<div class="sp-cards" id="spCards"></div>';
-      var cards = $("#spCards");
-      function cardHtml(p, i) {
-        return '<div class="sp-card' + (p.featured ? " hot" : "") + '" data-id="' + esc(p._id || "") + '">' +
-          '<div class="sp-top"><label>اسم الباقة<input data-k="name" type="text" value="' + esc(p.name || "") + '" /></label><button type="button" class="icon-btn danger" data-del title="حذف">🗑</button></div>' +
-          '<div class="sp-row"><label>السعر<input data-k="price" type="number" min="0" step="0.01" value="' + esc(p.price || 0) + '" /></label>' +
-          '<label>العملة<select data-k="currency"><option value="USD"' + (p.currency === "EGP" ? "" : " selected") + '>USD $</option><option value="EGP"' + (p.currency === "EGP" ? " selected" : "") + '>EGP ج.م</option></select></label></div>' +
-          '<div class="sp-row"><label>المدة (شهور)<input data-k="months" type="number" min="0" value="' + esc(p.months || 0) + '" /></label>' +
-          '<label>الترتيب<input data-k="order" type="number" value="' + esc(p.order == null ? i : p.order) + '" /></label></div>' +
-          '<label class="sp-hot"><input data-k="featured" type="checkbox"' + (p.featured ? " checked" : "") + ' /> الأكثر طلباً (تمييز)</label>' +
-          '<label>شارة اختيارية<input data-k="badge" type="text" value="' + esc(p.badge || "") + '" /></label>' +
-          '<label>المميزات (كل سطر ميزة)<textarea data-k="perks">' + esc(p.perks || "") + '</textarea></label></div>';
+        '<div class="pl-list" id="plList"></div>';
+      var list = $("#plList");
+
+      function featRow(v) {
+        return '<div class="pl-feat"><input type="text" data-f value="' + esc(v) + '" placeholder="مثال: كل أدوات السيرفر" /><button type="button" class="icon-btn danger" data-fdel title="حذف الميزة">×</button></div>';
       }
-      cards.innerHTML = plans.map(cardHtml).join("") || '<div class="empty-state">مفيش باقات. اضغط «+ إضافة باقة».</div>';
-      cards.addEventListener("click", function (e) {
-        var del = e.target.closest("[data-del]"); if (!del) return;
-        var card = del.closest(".sp-card"), id = card.getAttribute("data-id");
-        if (id) removed.push(id);
-        card.setAttribute("data-gone", "1"); card.hidden = true;
+      function swatch(c, on) {
+        return '<button type="button" class="pl-sw' + (on ? " on" : "") + '" data-swatch="' + c + '" style="--c:' + c + '" title="' + c + '"></button>';
+      }
+      function cardHtml(p) {
+        var u = ++uidSeq, col = okColor(p.color);
+        var feats = String(p.perks || "").split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
+        return '<article class="pl-card' + (p.featured ? " hot" : "") + '" data-id="' + esc(p._id || "") + '" data-u="' + u + '" data-color="' + col + '" style="--pc:' + (col || "#ff7a1a") + '">' +
+          '<header class="pl-head"><span class="pl-num"></span><b class="pl-title">' + esc(p.name || "باقة جديدة") + '</b>' +
+          '<div class="pl-tools"><button type="button" class="icon-btn" data-up title="لأعلى">▲</button><button type="button" class="icon-btn" data-down title="لأسفل">▼</button><button type="button" class="icon-btn danger" data-del title="حذف الباقة">🗑</button></div></header>' +
+          '<div class="pl-body"><div class="pl-side">' +
+          A._img.fieldHtml({ key: "img" + u, label: "صورة الباقة (اختياري)", hint: "بتظهر أعلى كارت الباقة في الصفحة العامة. لو سيبتها فاضية بيظهر شكل شريحة SIM بلون الباقة." }) +
+          '<div class="form-field full"><label>لون الباقة</label><div class="pl-colors"><button type="button" class="pl-sw def' + (col ? "" : " on") + '" data-swatch="" title="اللون الافتراضي"></button>' +
+          SWATCHES.map(function (c) { return swatch(c, c === col); }).join("") + '<input type="color" data-colorpick value="' + (col || "#ff7a1a") + '" aria-label="لون مخصص" /></div></div>' +
+          '<label class="pl-check"><input data-k="featured" type="checkbox"' + (p.featured ? " checked" : "") + ' /> الأكثر طلباً (تمييز الباقة)</label>' +
+          '<label class="pl-f">شارة اختيارية<input data-k="badge" type="text" value="' + esc(p.badge || "") + '" placeholder="مثال: وفّر 20%" /></label></div>' +
+          '<div class="pl-main"><div class="pl-grid">' +
+          '<label class="pl-f full">اسم الباقة<input data-k="name" type="text" value="' + esc(p.name || "") + '" placeholder="مثال: 6 شهور" /></label>' +
+          '<label class="pl-f full">وصف قصير (اختياري)<input data-k="desc" type="text" value="' + esc(p.desc || "") + '" placeholder="مثال: الأنسب لمعظم الفنيين" /></label>' +
+          '<label class="pl-f">السعر<input data-k="price" type="number" min="0" step="0.01" value="' + esc(p.price || 0) + '" /></label>' +
+          '<label class="pl-f">العملة<select data-k="currency"><option value="USD"' + (p.currency === "EGP" ? "" : " selected") + '>USD $</option><option value="EGP"' + (p.currency === "EGP" ? " selected" : "") + '>EGP ج.م</option></select></label>' +
+          '<label class="pl-f">المدة (شهور)<input data-k="months" type="number" min="0" value="' + esc(p.months || 0) + '" /></label></div>' +
+          '<div class="pl-feats"><div class="pl-feats-head"><b>المميزات</b><button type="button" class="btn btn-ghost btn-sm" data-fadd>+ إضافة ميزة</button></div><div class="pl-feat-list">' + feats.map(featRow).join("") + '</div></div>' +
+          '</div></div></article>';
+      }
+      function mount(p) {
+        list.insertAdjacentHTML("beforeend", cardHtml(p));
+        var card = list.lastElementChild, u = card.getAttribute("data-u");
+        A._img.bind(list, { key: "img" + u, opts: PLAN_IMG }, p.image || "");
+        return card;
+      }
+      function renumber() {
+        $$(".pl-card", list).forEach(function (c, i) { $(".pl-num", c).textContent = i + 1; });
+        if (!list.querySelector(".pl-card")) list.innerHTML = '<div class="empty-state">مفيش باقات. اضغط «+ إضافة باقة».</div>';
+      }
+      function setColor(card, col) {
+        card.setAttribute("data-color", col);
+        card.style.setProperty("--pc", col || "#ff7a1a");
+        $$(".pl-sw", card).forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-swatch") === col); });
+        if (col) $("[data-colorpick]", card).value = col;
+      }
+
+      plans.forEach(mount);
+      renumber();
+
+      list.addEventListener("click", function (e) {
+        var card = e.target.closest(".pl-card"); if (!card) return;
+        var t;
+        if ((t = e.target.closest("[data-del]"))) {
+          var id = card.getAttribute("data-id"); if (id) removed.push(id);
+          card.remove(); renumber();
+        } else if (e.target.closest("[data-up]")) {
+          var prev = card.previousElementSibling; if (prev) list.insertBefore(card, prev); renumber();
+        } else if (e.target.closest("[data-down]")) {
+          var next = card.nextElementSibling; if (next) list.insertBefore(next, card); renumber();
+        } else if (e.target.closest("[data-fadd]")) {
+          var fl = $(".pl-feat-list", card); fl.insertAdjacentHTML("beforeend", featRow(""));
+          fl.lastElementChild.querySelector("input").focus();
+        } else if ((t = e.target.closest("[data-fdel]"))) {
+          t.closest(".pl-feat").remove();
+        } else if ((t = e.target.closest("[data-swatch]"))) {
+          setColor(card, t.getAttribute("data-swatch"));
+        }
       });
-      cards.addEventListener("change", function (e) { if (e.target.matches('[data-k="featured"]')) e.target.closest(".sp-card").classList.toggle("hot", e.target.checked); });
+      list.addEventListener("input", function (e) {
+        var card = e.target.closest(".pl-card"); if (!card) return;
+        if (e.target.matches('[data-k="name"]')) $(".pl-title", card).textContent = e.target.value.trim() || "باقة جديدة";
+        if (e.target.matches("[data-colorpick]")) setColor(card, e.target.value);
+      });
+      list.addEventListener("change", function (e) {
+        if (e.target.matches('[data-k="featured"]')) e.target.closest(".pl-card").classList.toggle("hot", e.target.checked);
+      });
+      list.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && e.target.matches("[data-f]")) {
+          e.preventDefault();
+          var fl = e.target.closest(".pl-feat-list"); fl.insertAdjacentHTML("beforeend", featRow(""));
+          fl.lastElementChild.querySelector("input").focus();
+        }
+      });
+
       $("#spAdd").onclick = function () {
-        var empty = cards.querySelector(".empty-state"); if (empty) empty.remove();
-        var n = cards.querySelectorAll(".sp-card").length;
-        cards.insertAdjacentHTML("beforeend", cardHtml({ currency: "USD", order: n }, n));
-        cards.lastElementChild.querySelector('[data-k="name"]').focus();
+        var empty = list.querySelector(".empty-state"); if (empty) empty.remove();
+        var card = mount({ currency: "USD" }); renumber();
+        $('[data-k="name"]', card).focus(); card.scrollIntoView({ behavior: "smooth", block: "center" });
       };
       $("#spSave").onclick = function () {
         var btn = this, ops = [], bad = false, count = 0;
-        $$(".sp-card", cards).forEach(function (card) {
-          if (card.getAttribute("data-gone")) return;
-          var d = {};
+        $$(".pl-card", list).forEach(function (card, i) {
+          var u = card.getAttribute("data-u"), d = { order: i };
           $$("[data-k]", card).forEach(function (el) {
             var k = el.getAttribute("data-k");
             d[k] = el.type === "checkbox" ? el.checked : (el.type === "number" ? num(el.value) : String(el.value || "").trim());
           });
           if (!d.name) { bad = true; return; }
+          d.perks = $$("[data-f]", card).map(function (x) { return x.value.trim(); }).filter(Boolean).join("\n");
+          d.color = okColor(card.getAttribute("data-color"));
+          d.image = (list._img && list._img["img" + u]) || "";
           var id = card.getAttribute("data-id");
           ops.push({ type: "set", merge: true, ref: id ? A.col("serverPlans").doc(id) : A.col("serverPlans").doc(), data: d });
           count++;
@@ -432,7 +503,7 @@
         removed.forEach(function (id) { ops.push({ type: "delete", ref: A.col("serverPlans").doc(id) }); });
         ops.push({ type: "set", merge: true, ref: A.db.doc("site/server"), data: { rate: num($("#spRate").value), pricesUpdated: new Date().toISOString() } });
         btn.disabled = true;
-        A.batchRun(ops, 400).then(function () { A.toast("تم حفظ " + count + " باقة"); A.go("serverPlans", true); })
+        A.batchRun(ops, 10).then(function () { A.toast("تم حفظ " + count + " باقة"); A.go("serverPlans", true); })
           .catch(function (er) { A.toast(A.errMsg(er), true); btn.disabled = false; });
       };
     }).catch(function (e) { fail(root, e); });
@@ -444,14 +515,16 @@
       var d = doc.exists ? (doc.data() || {}) : {};
       var F = [["heroTitle", "عنوان الصفحة", "text", 0], ["heroSub", "الوصف تحت العنوان", "text", 1], ["rate", "سعر الدولار بالجنيه (0 = إخفاء زرار العملة)", "number", 0], ["videoId", "معرّف فيديو يوتيوب (11 حرف، اختياري)", "text", 0], ["notice", "تنبيه أسفل الصفحة", "textarea", 1]];
       root.innerHTML = '<div class="panel-head"><div><h2>إعدادات صفحة السيرفر</h2><p>نصوص وإعدادات الصفحة العامة server.html.</p></div></div>' +
-        '<form class="form-card" id="ssForm"><div class="form-grid">' + F.map(function (f) {
+        '<form class="form-card" id="ssForm"><div class="form-grid">' + A._img.fieldHtml({ key: "heroImage", label: "صورة أعلى الصفحة (اختياري)", hint: "بتظهر فوق لوحة حالة السيرفر في أول الصفحة العامة." }) + F.map(function (f) {
           var v = d[f[0]] == null ? "" : d[f[0]];
           return '<div class="form-field' + (f[3] ? " full" : "") + '"><label for="ss_' + f[0] + '">' + esc(f[1]) + '</label>' +
             (f[2] === "textarea" ? '<textarea id="ss_' + f[0] + '">' + esc(v) + '</textarea>' : '<input type="' + f[2] + '" id="ss_' + f[0] + '" value="' + esc(v) + '" />') + '</div>';
         }).join("") + '</div><div class="form-actions"><button class="btn btn-primary" type="submit">حفظ</button><a class="btn btn-ghost" href="server.html" target="_blank" rel="noopener noreferrer">عرض الصفحة</a></div></form>';
-      $("#ssForm").onsubmit = function (e) {
+      var ssForm = $("#ssForm");
+      A._img.bind(ssForm, { key: "heroImage", opts: { maxW: 1200, maxH: 760, maxBytes: 200 * 1024 } }, d.heroImage || "");
+      ssForm.onsubmit = function (e) {
         e.preventDefault();
-        var out = {};
+        var out = { heroImage: (ssForm._img && ssForm._img.heroImage) || "" };
         F.forEach(function (f) { var v = $("#ss_" + f[0]).value.trim(); out[f[0]] = f[2] === "number" ? num(v) : v; });
         A.db.doc("site/server").set(out, { merge: true }).then(function () { A.toast("تم حفظ الإعدادات"); }).catch(function (er) { A.toast(A.errMsg(er), true); });
       };

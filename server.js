@@ -81,6 +81,10 @@
     $("#stUpdated").textContent = txt;
     $("#plansUpdated").textContent = txt;
     $("#notice").textContent = st.notice || "";
+    var panel = $(".sv-panel"), figOld = $(".sv-hero-img");
+    if (figOld) figOld.remove();
+    var hi = safeImg(st.heroImage);
+    if (hi && panel) panel.insertBefore(h("figure", { class: "sv-hero-img" }, [h("img", { src: hi, alt: st.heroTitle || "TWINS GSM", loading: "eager" })]), panel.firstChild);
     document.title = (st.heroTitle || "اشتراك السيرفر") + " | TWINS GSM";
   }
 
@@ -99,8 +103,6 @@
     var cur = (rate > 0) ? S.cur : "USD";
     var monthly = plans.map(function (p) { var v = priceOf(p, cur); return v && num(p.months) > 0 ? v / num(p.months) : null; });
     var shortest = null;
-    plans.forEach(function (p, i) { if (monthly[i] && (shortest === null || num(p.months) < num(plans[shortest].months))) shortest = i; });
-
     plans.forEach(function (p, i) {
       var v = priceOf(p, cur);
       var hot = !!p.featured;
@@ -108,17 +110,35 @@
       var saving = (shortest !== null && i !== shortest && monthly[i]) ? Math.round((1 - monthly[i] / monthly[shortest]) * 100) : 0;
       var perks = String(p.perks || "").split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
       var msg = "عايز أشترك في سيرفر TWINS GSM - باقة " + (p.name || "") + (v ? " - " + fmt(v, cur) : "");
+      var color = /^#[0-9a-f]{6}$/i.test(p.color || "") ? p.color : "";
+      var img = safeImg(p.image, p._demo);
+      var bars = Math.min(4, i + 1);
 
-      grid.appendChild(h("article", { class: "sv-plan" + (hot ? " hot" : "") }, [
-        badge ? h("span", { class: "sv-badge", text: badge }) : null,
-        h("h3", { text: p.name || "باقة" }),
-        v ? h("div", { class: "sv-price" }, [fmt(v, cur).replace(/\s?ج\.م$/, ""), h("small", { text: cur === "EGP" ? "ج.م" : "USD" })])
-          : h("div", { class: "sv-price ask", text: "اسأل عن السعر" }),
-        h("div", { class: "sv-permonth", text: (v && num(p.months) > 0) ? "يعادل " + fmt(v / num(p.months), cur) + " في الشهر" : "" }),
-        saving > 0 ? h("span", { class: "sv-save", text: "وفّر " + saving + "%" }) : null,
-        perks.length ? h("ul", { class: "sv-perks" }, perks.map(function (t) { return h("li", { text: t }); })) : null,
-        h("a", { class: "btn " + (hot ? "btn-primary" : "btn-ghost"), href: waLink(msg), target: "_blank", rel: "noopener noreferrer", text: "اشترك الآن" })
-      ]));
+      var card = h("article", { class: "sv-plan" + (hot ? " hot" : "") }, [
+        h("div", { class: "sv-plan-media" + (img ? " has-img" : "") }, [
+          img ? h("img", { src: img, alt: p.name || "", loading: "lazy" }) : h("span", { class: "sv-sim", "aria-hidden": "true" }),
+          badge ? h("span", { class: "sv-badge", text: badge }) : null,
+          num(p.months) > 0 ? h("span", { class: "sv-dur", text: p.months + " شهر" }) : null,
+          h("span", { class: "sv-bars", "aria-hidden": "true" }, [1, 2, 3, 4].map(function (n) { return h("i", { class: n <= bars ? "on" : "" }); }))
+        ]),
+        h("div", { class: "sv-plan-body" }, [
+          h("h3", { text: p.name || "باقة" }),
+          p.desc ? h("p", { class: "sv-plan-desc", text: p.desc }) : null,
+          v ? h("div", { class: "sv-price" }, [fmt(v, cur).replace(/\s?ج\.م$/, ""), h("small", { text: cur === "EGP" ? "ج.م" : "USD" })])
+            : h("div", { class: "sv-price ask", text: "اسأل عن السعر" }),
+          h("div", { class: "sv-permonth", text: (v && num(p.months) > 0) ? "يعادل " + fmt(v / num(p.months), cur) + " في الشهر" : "" }),
+          saving > 0 ? h("span", { class: "sv-save", text: "وفّر " + saving + "%" }) : null,
+          perks.length ? h("ul", { class: "sv-perks" }, perks.map(function (t) { return h("li", { text: t }); })) : null,
+          h("a", { class: "btn " + (hot ? "btn-primary" : "btn-ghost"), href: waLink(msg), target: "_blank", rel: "noopener noreferrer", text: "اشترك الآن" })
+        ])
+      ]);
+      if (color) {
+        var n = parseInt(color.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, bl = n & 255;
+        card.style.setProperty("--pc", color);
+        card.style.setProperty("--pc-rgb", r + "," + g + "," + bl);
+        card.style.setProperty("--pc-ink", (0.299 * r + 0.587 * g + 0.114 * bl) > 150 ? "#0b0b0c" : "#ffffff");
+      }
+      grid.appendChild(card);
     });
     renderCompare(cur);
   }
@@ -297,7 +317,7 @@
     function R(device, service, tool, cat, who, date) { return { device: device, service: service, tool: tool, category: cat, subscriber: who, date: date, before: B, after: A, note: "عملية تجريبية للمعاينة فقط.", _demo: true }; }
     return {
       settings: { heroTitle: "سيرفر TWINS GSM", heroSub: "كل أدوات السوفت وير في اشتراك واحد، ودعم فني مباشر على واتساب.", rate: 50, pricesUpdated: new Date().toISOString(), notice: DEF.settings.notice, videoId: "" },
-      plans: [{ name: "3 شهور", months: 3, price: 20, currency: "USD", perks: "كل أدوات السيرفر\nدعم فني على واتساب" }, { name: "6 شهور", months: 6, price: 36, currency: "USD", featured: true, perks: "كل أدوات السيرفر\nدعم فني على واتساب\nأولوية في الرد" }, { name: "12 شهر", months: 12, price: 60, currency: "USD", perks: "كل أدوات السيرفر\nدعم فني على واتساب\nأولوية في الرد\nتحديثات مبكرة" }],
+      plans: [{ name: "3 شهور", months: 3, price: 20, currency: "USD", color: "#2f9bff", desc: "للتجربة والاستخدام الخفيف", perks: "كل أدوات السيرفر\nدعم فني على واتساب", _demo: true }, { name: "6 شهور", months: 6, price: 36, currency: "USD", featured: true, color: "#ff7a1a", desc: "الأنسب لمعظم الفنيين", perks: "كل أدوات السيرفر\nدعم فني على واتساب\nأولوية في الرد", _demo: true }, { name: "12 شهر", months: 12, price: 60, currency: "USD", color: "#a855f7", desc: "أوفر سعر للشهر", perks: "كل أدوات السيرفر\nدعم فني على واتساب\nأولوية في الرد\nتحديثات مبكرة", _demo: true }],
       tools: [{ name: "Tool A", tag: "FRP", desc: "وصف مختصر للأداة وطريقة التثبيت.", link: "https://example.com" }, { name: "Tool B", tag: "Flash", desc: "ثبّت الأداة المساعدة الأول.", link: "https://example.com" }, { name: "Tool C", tag: "Network", desc: "", link: "#" }],
       results: [R("Samsung A32", "FRP Bypass", "Tool A", "frp", "مشترك 1", "ديسمبر 2026"), R("Redmi Note 11", "فك حساب", "Tool B", "unlock", "مشترك 2", "ديسمبر 2026"), R("Honor X8b", "فلاشة سوفت وير", "Tool B", "flash", "مشترك 3", "نوفمبر 2026"), R("Infinix Hot 11", "FRP Reset", "Tool C", "frp", "مشترك 4", "نوفمبر 2026")],
       faqs: DEF.faqs
