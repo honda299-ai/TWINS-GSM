@@ -8,6 +8,16 @@
   var $ = A.$, $$ = A.$$, esc = A.esc;
   var DAY = 86400000;
 
+  /* أرقام عربية (٣٠٠) أو إنجليزية (300) — الاتنين بيتقروا صح */
+  var TNum = window.TWINS_NUM || {
+    toLatin: function (v) {
+      return String(v == null ? "" : v)
+        .replace(/[٠-٩]/g, function (d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); })
+        .replace(/[۰-۹]/g, function (d) { return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)); })
+        .replace(/[٫،]/g, ".").replace(/[٬\u00A0\s]/g, "").replace(/[^0-9.]/g, "");
+    }
+  };
+
   /* ---------------- الأيقونات ---------------- */
   var P = {
     overview: '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
@@ -80,7 +90,7 @@
   }
   function left(c) { var e = parse(c.endAt); return e ? Math.round((e - today()) / DAY) : null; }
   function state(c) { var l = left(c); if (l == null) return "none"; return l < 0 ? "expired" : (l <= 7 ? "soon" : "active"); }
-  function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+  function num(v) { var n = Number(TNum.toLatin(v)); return isFinite(n) ? n : 0; }
   function paid(c) {
     var t = { EGP: 0, USD: 0 };
     (c.payments || []).forEach(function (p) { t[p.currency === "USD" ? "USD" : "EGP"] += num(p.amount); });
@@ -276,9 +286,9 @@
         '<div class="form-field"><label for="cf_phone">رقم واتساب</label><input type="text" id="cf_phone" dir="ltr" value="' + esc(c.phone || "") + '" placeholder="01XXXXXXXXX" /></div>' +
         '<div class="form-field"><label for="cf_plan">الباقة</label><select id="cf_plan">' + planSel + '</select></div>' +
         dateField("cf_start", "تاريخ البداية", start) +
-        '<div class="form-field"><label for="cf_months">المدة (شهور)</label><input type="number" id="cf_months" min="1" value="' + esc(c.months || 1) + '" /></div>' +
+        '<div class="form-field"><label for="cf_months">المدة (شهور)</label><input type="text" inputmode="numeric" dir="ltr" data-num id="cf_months" value="' + esc(c.months || 1) + '" /></div>' +
         dateField("cf_end", "تاريخ الانتهاء", c.endAt || "") +
-        (edit ? "" : '<div class="form-field"><label for="cf_amount">المبلغ المدفوع</label><input type="number" id="cf_amount" min="0" step="0.01" value="0" /></div>' +
+        (edit ? "" : '<div class="form-field"><label for="cf_amount">المبلغ المدفوع</label><input type="text" inputmode="decimal" dir="ltr" data-num id="cf_amount" value="0" /></div>' +
           '<div class="form-field"><label for="cf_cur">العملة</label><select id="cf_cur"><option value="EGP">جنيه مصري</option><option value="USD">دولار</option></select></div>') +
         '<div class="form-field full"><label for="cf_note">ملاحظات</label><textarea id="cf_note">' + esc(c.note || "") + '</textarea></div></div>' +
         '<p class="hint" id="cf_hint"></p><div class="modal-actions"><button class="btn btn-primary" type="submit">' + (edit ? "حفظ" : "إضافة") + '</button><button class="btn btn-ghost" type="button" data-no>إلغاء</button></div></form>', true);
@@ -327,8 +337,8 @@
       var last = (c.payments || [])[(c.payments || []).length - 1] || {};
       var l = left(c), base = (l != null && l >= 0) ? parse(c.endAt) : today();
       var box = A.modal.open('<h3>تجديد اشتراك: ' + esc(c.name) + '</h3><p>' + (l != null && l >= 0 ? "الاشتراك الحالي ينتهي " + esc(fmtD(c.endAt)) + "، والتجديد هيكمّل من بعده." : "الاشتراك منتهي، والتجديد هيبدأ من النهارده.") + '</p>' +
-        '<form id="rnForm"><div class="form-grid"><div class="form-field"><label for="rn_months">مدة التجديد (شهور)</label><input type="number" id="rn_months" min="1" value="' + esc(c.months || 1) + '" /></div>' +
-        '<div class="form-field"><label for="rn_amount">المبلغ المدفوع</label><input type="number" id="rn_amount" min="0" step="0.01" value="' + esc(last.amount || 0) + '" /></div>' +
+        '<form id="rnForm"><div class="form-grid"><div class="form-field"><label for="rn_months">مدة التجديد (شهور)</label><input type="text" inputmode="numeric" dir="ltr" data-num id="rn_months" value="' + esc(c.months || 1) + '" /></div>' +
+        '<div class="form-field"><label for="rn_amount">المبلغ المدفوع</label><input type="text" inputmode="decimal" dir="ltr" data-num id="rn_amount" value="' + esc(last.amount || 0) + '" /></div>' +
         '<div class="form-field"><label for="rn_cur">العملة</label><select id="rn_cur"><option value="EGP"' + (last.currency === "USD" ? "" : " selected") + '>جنيه مصري</option><option value="USD"' + (last.currency === "USD" ? " selected" : "") + '>دولار</option></select></div>' +
         '<div class="form-field"><label>هينتهي يوم</label><input type="text" id="rn_end" readonly /></div></div>' +
         '<div class="modal-actions"><button class="btn btn-primary" type="submit">تأكيد التجديد</button><button class="btn btn-ghost" type="button" data-no>إلغاء</button></div></form>');
@@ -392,7 +402,7 @@
       root.innerHTML =
         '<div class="panel-head"><div><h2>الباقات والأسعار</h2><p>كل باقة ليها صورة ولون ومميزات تضيفها بنفسك. رتّب الباقات بالأسهم، وبعدين اضغط «حفظ كل التعديلات». السعر 0 = «اسأل عن السعر».</p></div>' +
         '<div class="head-actions"><button class="btn btn-ghost btn-sm" id="spAdd" type="button">+ إضافة باقة</button><button class="btn btn-primary btn-sm" id="spSave" type="button">حفظ كل التعديلات</button></div></div>' +
-        '<div class="sp-bar"><label>سعر الدولار بالجنيه<input type="number" id="spRate" min="0" step="0.01" value="' + esc(st.rate || 0) + '" /></label><p>لو كتبت سعر الدولار هيظهر للزائر زرار تبديل بين الدولار والجنيه. سيبه 0 لإخفاء الزرار.</p></div>' +
+        '<div class="sp-bar"><label>سعر الدولار بالجنيه<input type="text" inputmode="decimal" dir="ltr" data-num id="spRate" value="' + esc(st.rate || 0) + '" /></label><p>لو كتبت سعر الدولار هيظهر للزائر زرار تبديل بين الدولار والجنيه. سيبه 0 لإخفاء الزرار. الأرقام العربية (٣٠٠) والإنجليزية (300) مقبولة.</p></div>' +
         '<div class="pl-list" id="plList"></div>';
       var list = $("#plList");
 
@@ -417,9 +427,9 @@
           '<div class="pl-main"><div class="pl-grid">' +
           '<label class="pl-f full">اسم الباقة<input data-k="name" type="text" value="' + esc(p.name || "") + '" placeholder="مثال: 6 شهور" /></label>' +
           '<label class="pl-f full">وصف قصير (اختياري)<input data-k="desc" type="text" value="' + esc(p.desc || "") + '" placeholder="مثال: الأنسب لمعظم الفنيين" /></label>' +
-          '<label class="pl-f">السعر<input data-k="price" type="number" min="0" step="0.01" value="' + esc(p.price || 0) + '" /></label>' +
+          '<label class="pl-f">السعر<input data-k="price" type="text" inputmode="decimal" dir="ltr" data-num value="' + esc(p.price || 0) + '" /></label>' +
           '<label class="pl-f">العملة<select data-k="currency"><option value="USD"' + (p.currency === "EGP" ? "" : " selected") + '>USD $</option><option value="EGP"' + (p.currency === "EGP" ? " selected" : "") + '>EGP ج.م</option></select></label>' +
-          '<label class="pl-f">المدة (شهور)<input data-k="months" type="number" min="0" value="' + esc(p.months || 0) + '" /></label></div>' +
+          '<label class="pl-f">المدة (شهور)<input data-k="months" type="text" inputmode="numeric" dir="ltr" data-num value="' + esc(p.months || 0) + '" /></label></div>' +
           '<div class="pl-feats"><div class="pl-feats-head"><b>المميزات</b><button type="button" class="btn btn-ghost btn-sm" data-fadd>+ إضافة ميزة</button></div><div class="pl-feat-list">' + feats.map(featRow).join("") + '</div></div>' +
           '</div></div></article>';
       }
@@ -480,7 +490,7 @@
 
       $("#spAdd").onclick = function () {
         var empty = list.querySelector(".empty-state"); if (empty) empty.remove();
-        var card = mount({ currency: "USD" }); renumber();
+        var card = mount({ currency: "EGP" }); renumber();
         $('[data-k="name"]', card).focus(); card.scrollIntoView({ behavior: "smooth", block: "center" });
       };
       $("#spSave").onclick = function () {
@@ -489,7 +499,7 @@
           var u = card.getAttribute("data-u"), d = { order: i };
           $$("[data-k]", card).forEach(function (el) {
             var k = el.getAttribute("data-k");
-            d[k] = el.type === "checkbox" ? el.checked : (el.type === "number" ? num(el.value) : String(el.value || "").trim());
+            d[k] = el.type === "checkbox" ? el.checked : (el.hasAttribute("data-num") || el.type === "number" ? num(el.value) : String(el.value || "").trim());
           });
           if (!d.name) { bad = true; return; }
           d.perks = $$("[data-f]", card).map(function (x) { return x.value.trim(); }).filter(Boolean).join("\n");

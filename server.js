@@ -46,7 +46,14 @@
     if (/^[A-Za-z0-9_\-.\/]+$/.test(u) && u.indexOf("..") === -1) return u;
     return "";
   }
-  function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+  function num(v) {
+    var s = String(v == null ? "" : v)
+      .replace(/[٠-٩]/g, function (d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); })
+      .replace(/[۰-۹]/g, function (d) { return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)); })
+      .replace(/[٫،]/g, ".");
+    var n = Number(s);
+    return isFinite(n) ? n : 0;
+  }
   function byOrder(a, b) { return num(a.order) - num(b.order); }
 
   /* ---------- واتساب ---------- */
@@ -100,7 +107,8 @@
     if (!plans.length) { grid.appendChild(h("div", { class: "sv-empty", text: "الباقات هتظهر هنا قريباً." })); return; }
 
     // أقل سعر شهري لحساب نسبة التوفير
-    var cur = (rate > 0) ? S.cur : "USD";
+    // لو مفيش سعر دولار محدد: نعرض بعملة الباقات نفسها بدل ما السعر يختفي
+    var cur = (rate > 0) ? S.cur : (plans.some(function (p) { return num(p.price) > 0 && p.currency === "EGP"; }) ? "EGP" : "USD");
     var monthly = plans.map(function (p) { var v = priceOf(p, cur); return v && num(p.months) > 0 ? v / num(p.months) : null; });
     var shortest = null;
     plans.forEach(function (p, i) {

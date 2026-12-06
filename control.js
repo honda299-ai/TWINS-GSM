@@ -4,6 +4,17 @@
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  /* أرقام عربية (٣٠٠) أو إنجليزية (300) — الاتنين بيتقروا صح */
+  var TNum = window.TWINS_NUM || {
+    toLatin: function (v) {
+      return String(v == null ? "" : v)
+        .replace(/[٠-٩]/g, function (d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); })
+        .replace(/[۰-۹]/g, function (d) { return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)); })
+        .replace(/[٫،]/g, ".").replace(/[٬\u00A0\s]/g, "").replace(/[^0-9.]/g, "");
+    },
+    parse: function (v) { var n = Number(String(v).replace(/[٠-٩]/g, function (d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); })); return isFinite(n) ? n : 0; }
+  };
   var PRIMARY = "hondastore299@gmail.com";
   var ROOTS = ["hondastore299@gmail.com", "dev.asunlock@gmail.com"];
 
@@ -346,7 +357,9 @@
       html += '<span class="hint">' + esc(f.hint || (f.type === "image" ? "الصق رابط أو ارفع صورة." : "الصق رابط أو ارفع ملف.")) + '</span>';
     } else {
       html += '<label for="f_' + f.key + '">' + esc(f.label) + (f.required ? " *" : "") + '</label>';
-      html += '<input type="' + (f.type === "number" ? "number" : "text") + '" id="f_' + f.key + '" value="' + esc(v) + '" ' + (f.required ? "required" : "") + ' />';
+      html += f.type === "number"
+        ? '<input type="text" inputmode="decimal" dir="ltr" data-num id="f_' + f.key + '" value="' + esc(v) + '" ' + (f.required ? "required" : "") + ' />'
+        : '<input type="text" id="f_' + f.key + '" value="' + esc(v) + '" ' + (f.required ? "required" : "") + ' />';
     }
     return html + '</div>';
   }
@@ -372,7 +385,7 @@
       if (!el) return;
 
       if (f.type === "checkbox") { data[f.key] = el.checked; return; }
-      if (f.type === "number") { data[f.key] = Number(el.value || 0); return; }
+      if (f.type === "number") { data[f.key] = TNum.parse(el.value); return; }
       if (f.type === "image" || f.type === "file") {
         var url = String(el.value || "").trim();
         var fileInput = $("#f_" + f.key + "_file", form);
@@ -516,13 +529,13 @@
 
     Promise.all([db.collection("serverPlans").get(), db.doc("site/server").get()]).then(function (r) {
       var plans = r[0].docs.map(function (d) { var x = d.data() || {}; x._id = d.id; return x; })
-        .sort(function (a, b) { return Number(a.order || 0) - Number(b.order || 0); });
+        .sort(function (a, b) { return TNum.parse(a.order) - TNum.parse(b.order); });
       var st = r[1].exists ? (r[1].data() || {}) : {};
       var removed = [];
 
       list.innerHTML =
-        '<div class="pr-bar"><label>سعر الدولار بالجنيه<input class="cp-in" type="number" step="0.01" min="0" id="pr-rate" value="' + esc(st.rate || 0) + '" /></label>' +
-        '<p>لو كتبت سعر الدولار هيظهر للزائر زرار تبديل بين الدولار والجنيه. سيبه 0 لإخفاء الزرار. السعر 0 في أي باقة = «اسأل عن السعر».</p></div>' +
+        '<div class="pr-bar"><label>سعر الدولار بالجنيه<input class="cp-in" type="text" inputmode="decimal" dir="ltr" data-num id="pr-rate" value="' + esc(st.rate || 0) + '" /></label>' +
+        '<p>لو كتبت سعر الدولار هيظهر للزائر زرار تبديل بين الدولار والجنيه. سيبه 0 لإخفاء الزرار. السعر 0 في أي باقة = «اسأل عن السعر». الأرقام العربية (٣٠٠) والإنجليزية (300) مقبولة.</p></div>' +
         '<div class="pr-cards" id="pr-cards"></div>' +
         '<div class="pr-actions"><button class="btn btn-ghost btn-sm" type="button" id="pr-add">+ إضافة باقة</button>' +
         '<button class="btn btn-primary" type="button" id="pr-save">حفظ كل التعديلات</button><span class="pr-note" id="pr-note"></span></div>';
@@ -532,10 +545,10 @@
         return '<div class="pr-card' + (p.featured ? " hot" : "") + '" data-id="' + esc(p._id || "") + '">' +
           '<div class="pr-top"><label>اسم الباقة<input class="cp-in" data-k="name" type="text" value="' + esc(p.name || "") + '" /></label>' +
           '<button type="button" class="icon-btn danger" data-del title="حذف الباقة">حذف</button></div>' +
-          '<div class="pr-row"><label>السعر<input class="cp-in" data-k="price" type="number" min="0" step="0.01" value="' + esc(p.price || 0) + '" /></label>' +
+          '<div class="pr-row"><label>السعر<input class="cp-in" data-k="price" type="text" inputmode="decimal" dir="ltr" data-num value="' + esc(p.price || 0) + '" /></label>' +
           '<label>العملة<select class="cp-in" data-k="currency"><option value="USD"' + (p.currency === "EGP" ? "" : " selected") + '>USD $</option><option value="EGP"' + (p.currency === "EGP" ? " selected" : "") + '>EGP ج.م</option></select></label></div>' +
-          '<div class="pr-row"><label>المدة (شهور)<input class="cp-in" data-k="months" type="number" min="0" value="' + esc(p.months || 0) + '" /></label>' +
-          '<label>الترتيب<input class="cp-in" data-k="order" type="number" value="' + esc(p.order == null ? i : p.order) + '" /></label></div>' +
+          '<div class="pr-row"><label>المدة (شهور)<input class="cp-in" data-k="months" type="text" inputmode="numeric" dir="ltr" data-num value="' + esc(p.months || 0) + '" /></label>' +
+          '<label>الترتيب<input class="cp-in" data-k="order" type="text" inputmode="numeric" dir="ltr" data-num value="' + esc(p.order == null ? i : p.order) + '" /></label></div>' +
           '<label class="pr-hot"><input data-k="featured" type="checkbox"' + (p.featured ? " checked" : "") + ' /> الأكثر طلباً (تمييز)</label>' +
           '<label>شارة اختيارية<input class="cp-in" data-k="badge" type="text" value="' + esc(p.badge || "") + '" /></label>' +
           '<label>المميزات (كل سطر ميزة)<textarea class="cp-in" data-k="perks">' + esc(p.perks || "") + '</textarea></label></div>';
@@ -557,7 +570,7 @@
       $("#pr-add", list).addEventListener("click", function () {
         var empty = cards.querySelector(".ctrl-empty"); if (empty) empty.remove();
         var n = cards.querySelectorAll(".pr-card").length;
-        cards.insertAdjacentHTML("beforeend", cardHtml({ currency: "USD", order: n }, n));
+        cards.insertAdjacentHTML("beforeend", cardHtml({ currency: "EGP", order: n }, n));
         cards.lastElementChild.querySelector('[data-k="name"]').focus();
       });
       $("#pr-save", list).addEventListener("click", function () {
@@ -567,7 +580,7 @@
           var d = {};
           $$("[data-k]", card).forEach(function (el) {
             var k = el.getAttribute("data-k");
-            d[k] = el.type === "checkbox" ? el.checked : (el.type === "number" ? Number(el.value || 0) : String(el.value || "").trim());
+            d[k] = el.type === "checkbox" ? el.checked : (el.hasAttribute("data-num") || el.type === "number" ? TNum.parse(el.value) : String(el.value || "").trim());
           });
           if (!d.name) { bad = true; return; }
           var id = card.getAttribute("data-id");
@@ -576,7 +589,7 @@
         });
         if (bad) { toast("اكتب اسم لكل باقة الأول."); return; }
         removed.forEach(function (id) { batch.delete(db.collection("serverPlans").doc(id)); });
-        batch.set(db.doc("site/server"), { rate: Number($("#pr-rate", list).value || 0), pricesUpdated: new Date().toISOString() }, { merge: true });
+        batch.set(db.doc("site/server"), { rate: TNum.parse($("#pr-rate", list).value), pricesUpdated: new Date().toISOString() }, { merge: true });
         btn.disabled = true;
         batch.commit().then(function () { toast("تم حفظ " + count + " باقة"); renderServerPlans(); })
           .catch(function (err) { toast("خطأ: " + (err && err.message ? err.message : err)); btn.disabled = false; });
@@ -597,7 +610,9 @@
       ["notice", "تنبيه أسفل الصفحة", "textarea", true]
     ];
     form.innerHTML = '<h3>إعدادات صفحة السيرفر</h3><div class="ctrl-grid">' + fields.map(function (f) {
-      var el = f[2] === "textarea" ? '<textarea id="f_' + f[0] + '"></textarea>' : '<input type="' + f[2] + '" id="f_' + f[0] + '" />';
+      var el = f[2] === "textarea" ? '<textarea id="f_' + f[0] + '"></textarea>' : (f[2] === "number"
+        ? '<input type="text" inputmode="decimal" dir="ltr" data-num id="f_' + f[0] + '" />'
+        : '<input type="text" id="f_' + f[0] + '" />');
       return '<div class="ctrl-field' + (f[3] ? " full" : "") + '"><label>' + f[1] + '</label>' + el + '</div>';
     }).join("") + '</div><div class="ctrl-actions"><button class="btn btn-primary" type="submit">حفظ</button></div>';
     form.hidden = false;
@@ -612,7 +627,7 @@
       var data = {};
       fields.forEach(function (f) {
         var v = $("#f_" + f[0], form).value.trim();
-        data[f[0]] = f[2] === "number" ? Number(v || 0) : v;
+        data[f[0]] = f[2] === "number" ? TNum.parse(v) : v;
       });
       db.doc("site/server").set(data, { merge: true })
         .then(function () { toast("تم حفظ إعدادات السيرفر"); })

@@ -142,7 +142,7 @@
   A.views.codes = function (root) {
     root.innerHTML = '<div class="panel-head"><div><h2>أكواد تفعيل PRO</h2><p>اعمل كود وابعته للعميل. يدخله في حسابه فتتفعل عضويته لوحدها.</p></div></div>' +
       '<div class="box code-form"><label>المدة<select id="cdDays"><option value="7">7 أيام</option><option value="30" selected>30 يوم</option><option value="90">90 يوم</option><option value="180">180 يوم</option><option value="365">سنة</option></select></label>' +
-      '<label>مرات الاستخدام<input type="number" id="cdMax" min="1" max="1000" value="1"></label><label>الكود ينتهي في (اختياري)<input type="date" id="cdExp"></label>' +
+      '<label>مرات الاستخدام<input type="text" inputmode="numeric" dir="ltr" data-num id="cdMax" value="1"></label><label>الكود ينتهي في (اختياري)<input type="date" id="cdExp"></label>' +
       '<label>ملاحظة<input id="cdNote" maxlength="80" placeholder="مثلاً: عرض الجمعة"></label><button class="btn btn-primary" id="cdMake" type="button">➕ إنشاء كود</button></div><div class="item-list" id="cdList"><div class="empty-state">جاري التحميل…</div></div>';
     var docs = [];
     function draw() {
@@ -154,7 +154,7 @@
     }
     function load() { A.col("proCodes").get().then(function (s) { docs = s.docs.map(function (d) { var x = d.data(); x._id = d.id; return x; }).sort(function (a, b) { return sec(b) - sec(a); }); draw(); }).catch(function (e) { $("#cdList").innerHTML = '<div class="empty-state">' + esc(A.errMsg(e)) + '</div>'; }); }
     $("#cdMake").onclick = function () {
-      var code = genCode(), ex = $("#cdExp").value, doc = { days: parseInt($("#cdDays").value, 10), maxUses: Math.max(1, parseInt($("#cdMax").value, 10) || 1), used: 0, active: true, note: $("#cdNote").value.trim(), createdBy: A.user.email || "", createdAt: ts() };
+      var code = genCode(), ex = $("#cdExp").value, doc = { days: parseInt($("#cdDays").value, 10), maxUses: Math.max(1, (window.TWINS_NUM ? TWINS_NUM.parse($("#cdMax").value) : parseInt($("#cdMax").value, 10)) || 1), used: 0, active: true, note: $("#cdNote").value.trim(), createdBy: A.user.email || "", createdAt: ts() };
       if (ex) doc.expiresAt = firebase.firestore.Timestamp.fromDate(new Date(ex + "T23:59:59"));
       A.col("proCodes").doc(code).set(doc).then(function () { A.log("membership", code, "إنشاء كود " + doc.days + " يوم × " + doc.maxUses); if (navigator.clipboard) navigator.clipboard.writeText(code); A.toast("تم إنشاء الكود ونسخه: " + code); load(); }).catch(function (e) { A.toast(A.errMsg(e), true); });
     };

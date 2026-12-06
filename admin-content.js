@@ -183,6 +183,12 @@
   var $ = A.$, $$ = A.$$, esc = A.esc;
   var D = window.TWINS_DATA || {};
 
+  /* أرقام عربية (٣٠٠) أو إنجليزية (300) — الاتنين بيتقروا صح */
+  var TNum = window.TWINS_NUM || {
+    toLatin: function (v) { return String(v == null ? "" : v); },
+    parse: function (v) { var n = Number(String(v == null ? "" : v).replace(/[٠-٩]/g, function (d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); })); return isFinite(n) ? n : 0; }
+  };
+
   var ICONS = [["bolt", "⚡ صاعقة"], ["lock", "🔒 قفل"], ["globe", "🌐 عالم"], ["signal", "📶 شبكة"], ["laptop", "💻 لابتوب"], ["shield", "🛡 حماية"]];
   var ACTIVE = { key: "active", label: "ظاهر في الموقع (أوقفه لإخفائه بدون حذف)", type: "checkbox", full: true };
   var thumbImg = function (d) { return d.image ? '<img src="' + esc(d.image) + '" alt="" loading="lazy" />' : "🖼"; };
@@ -337,7 +343,7 @@
         h += '<div class="color-row"><input type="color" id="' + id + '_c" value="' + esc(hex) + '" /><input type="text" id="' + id + '" dir="ltr" value="' + esc(v || "") + '" placeholder="' + esc(f.def || "") + '" /></div>' +
           '<div class="swatches">' + ["#ff7a1a", "#2f9bff", "#22c55e", "#a855f7", "#ef4444", "#ec4899", "#eab308", "#14b8a6"].map(function (c) { return '<button type="button" data-swatch="' + c + '" data-for="' + f.key + '" style="background:' + c + '" aria-label="' + c + '"></button>'; }).join("") + '</div>';
       } else {
-        h += '<input type="' + (f.type === "number" ? "number" : "text") + '" id="' + id + '"' + dir + dis + ' value="' + esc(v == null ? "" : v) + '"' + (f.ph ? ' placeholder="' + esc(f.ph) + '"' : "") + ' />';
+        h += '<input type="text"' + (f.type === "number" ? ' inputmode="decimal" dir="ltr" data-num' : dir) + ' id="' + id + '"' + dis + ' value="' + esc(v == null ? "" : v) + '"' + (f.ph ? ' placeholder="' + esc(f.ph) + '"' : "") + ' />';
       }
       if (f.hint) h += '<span class="hint">' + esc(f.hint) + '</span>';
     }
@@ -349,9 +355,9 @@
     var el = $("#f_" + f.key, form);
     if (!el) return f.type === "checkbox" ? false : "";
     if (f.type === "checkbox") return el.checked;
-    if (f.type === "number") return Number(el.value || 0);
+    if (f.type === "number") return TNum.parse(el.value);
     var v = el.value.trim();
-    if (f.num && v !== "") return Number(v);
+    if (f.num && v !== "") return TNum.parse(v);
     return v;
   }
 
