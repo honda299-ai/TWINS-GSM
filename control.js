@@ -81,8 +81,30 @@
     return String(name || "file").replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "file";
   }
 
+  // لو Storage مش مفعّل: الصور بتتضغط (حد أقصى ~1000px) وتتحفظ مباشرة في قاعدة البيانات
+  function compressImage(file) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var r = Math.min(1, 1000 / Math.max(img.width, img.height));
+        var c = document.createElement("canvas");
+        c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        var q = 0.82, d = c.toDataURL("image/jpeg", q);
+        while (d.length > 330000 && q > 0.4) { q -= 0.1; d = c.toDataURL("image/jpeg", q); }
+        resolve(d);
+      };
+      img.onerror = function () { reject(new Error("تعذر قراءة الصورة.")); };
+      img.src = url;
+    });
+  }
+
   function uploadFile(file, dir) {
-    if (!storage) return Promise.reject(new Error("Firebase Storage غير مفعّل — الصق رابط الملف بدلاً من الرفع."));
+    if (!storage) {
+      if (file.type && file.type.indexOf("image/") === 0 && dir === "works") return compressImage(file);
+      return Promise.reject(new Error("Firebase Storage غير مفعّل — الصق رابط الملف بدلاً من الرفع."));
+    }
     var ref = storage.ref().child(dir + "/" + Date.now() + "-" + safeName(file.name));
     return ref.put(file).then(function () { return ref.getDownloadURL(); });
   }
@@ -205,6 +227,68 @@
         { key: "order", label: "الترتيب", type: "number" }
       ]
     },
+    {
+      id: "serverPlans", title: "السيرفر: الباقات والأسعار", icon: "◧",
+      desc: "جدول الاشتراك اللي بيظهر في صفحة السيرفر. السعر 0 = «اسأل عن السعر».",
+      titleFn: function (d) { return d.name || "باقة بدون اسم"; },
+      subFn: function (d) { return (d.price ? d.price + " " + (d.currency || "USD") : "من غير سعر") + " · " + (d.months || 0) + " شهر" + (d.featured ? " · الأكثر طلباً" : ""); },
+      fields: [
+        { key: "name", label: "اسم الباقة", type: "text", required: true },
+        { key: "months", label: "المدة (بالشهور)", type: "number" },
+        { key: "price", label: "السعر", type: "number" },
+        { key: "currency", label: "عملة السعر", type: "select", options: ["USD", "EGP"] },
+        { key: "badge", label: "شارة (اختياري)", type: "text" },
+        { key: "featured", label: "الأكثر طلباً (تمييز)", type: "checkbox" },
+        { key: "perks", label: "المميزات (كل سطر ميزة)", type: "textarea", full: true },
+        { key: "order", label: "الترتيب", type: "number" }
+      ]
+    },
+    {
+      id: "serverTools", title: "السيرفر: الأدوات", icon: "◧",
+      desc: "الأدوات اللي بتظهر في صفحة السيرفر مع صورتها ورابط التحميل.",
+      imageKey: "image",
+      titleFn: function (d) { return d.name || "أداة بدون اسم"; },
+      subFn: function (d) { return (d.tag || "—") + " · " + (d.link && d.link !== "#" ? "فيه رابط" : "من غير رابط"); },
+      fields: [
+        { key: "name", label: "اسم الأداة", type: "text", required: true },
+        { key: "tag", label: "الوسم (FRP / Flash...)", type: "text" },
+        { key: "image", label: "شعار أو صورة الأداة", type: "image", full: true, hint: "الصق رابط صورة أو ارفع صورة من جهازك." },
+        { key: "link", label: "رابط التحميل", type: "text", full: true },
+        { key: "desc", label: "ملاحظة قصيرة", type: "textarea", full: true },
+        { key: "order", label: "الترتيب", type: "number" }
+      ]
+    },
+    {
+      id: "serverResults", title: "السيرفر: عمليات المشتركين", icon: "◧",
+      desc: "كل عملية بصورة قبل وبعد. بتظهر في معرض منظم بفلتر وبحث.",
+      imageKey: "after",
+      titleFn: function (d) { return d.device || "جهاز بدون اسم"; },
+      subFn: function (d) { return (d.service || "—") + " · " + (d.category || "other"); },
+      fields: [
+        { key: "device", label: "الجهاز (الموديل)", type: "text", required: true },
+        { key: "service", label: "العملية (مثلاً FRP Bypass)", type: "text", required: true },
+        { key: "tool", label: "الأداة المستخدمة", type: "text" },
+        { key: "category", label: "التصنيف", type: "select", options: ["frp", "unlock", "flash", "network", "other"] },
+        { key: "before", label: "صورة قبل", type: "image", full: true, hint: "الصق رابط صورة أو ارفع صورة." },
+        { key: "after", label: "صورة بعد", type: "image", full: true, hint: "الصق رابط صورة أو ارفع صورة." },
+        { key: "subscriber", label: "اسم المشترك (اختياري)", type: "text" },
+        { key: "date", label: "التاريخ (نص حر)", type: "text" },
+        { key: "note", label: "ملاحظة", type: "textarea", full: true },
+        { key: "order", label: "الترتيب", type: "number" }
+      ]
+    },
+    {
+      id: "serverFaqs", title: "السيرفر: الأسئلة الشائعة", icon: "◧",
+      desc: "أسئلة صفحة السيرفر (وبتتحول لبيانات منظمة لجوجل تلقائياً).",
+      titleFn: function (d) { return d.q || "سؤال بدون عنوان"; },
+      subFn: function (d) { return d.a || ""; },
+      fields: [
+        { key: "q", label: "السؤال", type: "text", required: true, full: true },
+        { key: "a", label: "الإجابة", type: "textarea", full: true, required: true },
+        { key: "order", label: "الترتيب", type: "number" }
+      ]
+    },
+    { id: "serverSettings", title: "السيرفر: الإعدادات", icon: "◧", desc: "عنوان الصفحة وسعر الدولار والفيديو والتنبيه.", special: true },
     { id: "site", title: "بيانات التواصل", icon: "✆", desc: "رقم واتساب والإيميل والروابط.", special: true },
     { id: "requests", title: "طلبات العملاء", icon: "📥", desc: "تابع الطلبات وغيّر حالتها.", special: true },
     { id: "users", title: "الأعضاء المسجلين", icon: "👥", desc: "كل من عمل حساب (للقراءة فقط).", special: true },
@@ -379,6 +463,41 @@
     list.innerHTML = '<div class="ctrl-empty">بيانات التواصل بتظهر في الهيدر والفوتر وصفحة التواصل.</div>';
   }
 
+  function renderServerSettings() {
+    var host = $("#sec-serverSettings");
+    var list = $("#list-serverSettings", host);
+    var form = $("#form-serverSettings", host);
+    var fields = [
+      ["heroTitle", "عنوان الصفحة", "text", false], ["heroSub", "الوصف تحت العنوان", "text", true],
+      ["rate", "سعر الدولار بالجنيه (للتبديل بين العملات، 0 = إخفاء الزرار)", "number", false],
+      ["videoId", "معرّف فيديو يوتيوب (11 حرف، اختياري)", "text", false],
+      ["notice", "تنبيه أسفل الصفحة", "textarea", true]
+    ];
+    form.innerHTML = '<h3>إعدادات صفحة السيرفر</h3><div class="ctrl-grid">' + fields.map(function (f) {
+      var el = f[2] === "textarea" ? '<textarea id="f_' + f[0] + '"></textarea>' : '<input type="' + f[2] + '" id="f_' + f[0] + '" />';
+      return '<div class="ctrl-field' + (f[3] ? " full" : "") + '"><label>' + f[1] + '</label>' + el + '</div>';
+    }).join("") + '</div><div class="ctrl-actions"><button class="btn btn-primary" type="submit">حفظ</button></div>';
+    form.hidden = false;
+
+    db.doc("site/server").get().then(function (doc) {
+      var data = doc.exists ? (doc.data() || {}) : {};
+      fields.forEach(function (f) { var el = $("#f_" + f[0], form); if (el) el.value = data[f[0]] == null ? "" : data[f[0]]; });
+    });
+
+    form.onsubmit = function (e) {
+      e.preventDefault();
+      var data = {};
+      fields.forEach(function (f) {
+        var v = $("#f_" + f[0], form).value.trim();
+        data[f[0]] = f[2] === "number" ? Number(v || 0) : v;
+      });
+      db.doc("site/server").set(data, { merge: true })
+        .then(function () { toast("تم حفظ إعدادات السيرفر"); })
+        .catch(function (err) { toast("خطأ: " + err.message); });
+    };
+    list.innerHTML = '<div class="ctrl-empty">الصفحة العامة: server.html — وللمعاينة بأمثلة تجريبية افتحها بـ server.html?demo</div>';
+  }
+
   function fmt(ts) {
     if (!ts) return "—";
     try { return ts.toDate ? ts.toDate().toLocaleString("ar-EG") : new Date(ts).toLocaleString("ar-EG"); }
@@ -515,6 +634,9 @@
         collectData(s, form).then(function (data) {
           if (s.id === "tools" && !data.file) data.file = "#";
           var task = id ? db.collection(s.id).doc(id).set(data, { merge: true }) : db.collection(s.id).add(data);
+          if (s.id === "serverPlans") {
+            task = task.then(function () { return db.doc("site/server").set({ pricesUpdated: new Date().toISOString() }, { merge: true }); });
+          }
           return task;
         }).then(function () {
           toast(id ? "تم حفظ التعديلات" : "تمت الإضافة بنجاح");
@@ -529,6 +651,7 @@
     });
 
     renderSite();
+    renderServerSettings();
     renderRequests();
     renderReadOnly("users", ["name", "email", "role"]);
     renderReadOnly("downloads", ["toolName", "email"]);
