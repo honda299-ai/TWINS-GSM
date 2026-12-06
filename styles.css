@@ -582,3 +582,6 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 .pro-item b{display:block}.pro-item code{direction:ltr;display:inline-block;background:rgba(0,0,0,.35);padding:2px 8px;border-radius:6px;margin:2px 4px}
 .pro-badge{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--orange);color:#0b0d12;font-weight:800;font-size:12px}
 .pro-badge.off{background:#444;color:#ddd}
+
+/* ===== لوجو TWINS GSM الجديد (للرجوع للقديم: امسح البلوك ده) ===== */
+.brand-mark:not(.has-logo), .phone-brand-mark:not(.has-logo) { background: url(logo-tile-192.png) center/cover no-repeat; overflow: hidden; box-shadow: 0 8px 24px rgba(var(--orange-rgb), 0.32); }

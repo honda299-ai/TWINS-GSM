@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.firebaseapp.com; frame-src https://*.firebaseapp.com https://*.web.app; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
-<script src="security.js?v=2026.12.05-sec"></script>
+<script src="security.js?v=2026.12.06-r2"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>TWINS GSM | لوحة التحكم</title>
 <meta name="robots" content="noindex, nofollow" />
@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="styles.css" />
-<link rel="stylesheet" href="control.css?v=2026.12.06" />
+<link rel="stylesheet" href="control.css?v=2026.12.06-r2" />
 </head>
 <body class="cp-body">
 <div class="cp-orbs" aria-hidden="true"><i></i><i></i></div>
@@ -38,6 +38,7 @@
     <button class="btn btn-primary btn-block" type="submit" id="loginBtn">دخول</button>
     <p class="login-error" id="loginError" role="alert" hidden></p>
     <p class="login-diag" id="loginDiag"></p>
+    <p class="login-diag" id="buildLogin"></p>
     <div class="login-links"><a href="index.html">الموقع الرئيسي</a><a href="admin.html">اللوحة الكاملة</a></div>
   </form>
 </section>
@@ -56,6 +57,7 @@
       <a href="server.html" target="_blank" rel="noopener noreferrer">صفحة السيرفر</a>
       <a href="admin.html">اللوحة الكاملة</a>
       <button type="button" id="logoutBtn">تسجيل خروج</button>
+      <small class="cp-build" id="buildSide"></small>
     </div>
   </aside>
 
@@ -81,6 +83,6 @@
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-storage-compat.js"></script>
-<script src="control.js?v=2026.12.06"></script>
+<script src="control.js?v=2026.12.06-r2"></script>
 </body>
 </html>
